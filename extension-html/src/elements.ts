@@ -1,10 +1,10 @@
 import { withoutBidi } from './shared/markup.js';
-import type { Components } from './types.js';
+import type { Entry } from './types.js';
 
-const asThemselves = (names: string[]): Components => names.reduce<Components>((map, name) => ({ ...map, [name]: name }), {});
+const asThemselves = (names: string[]): Record<string, Entry> => names.reduce<Record<string, Entry>>((map, name) => ({ ...map, [name]: name }), {});
 
 /** What a translation may use with no map at all: inline formatting only. */
-export const DEFAULT_ELEMENTS: Components = asThemselves([
+export const DEFAULT_ELEMENTS: Record<string, Entry> = asThemselves([
   'a', 'b', 'strong', 'i', 'em', 'u', 's', 'small', 'mark', 'code', 'sub', 'sup', 'br', 'span', 'bdi', 'bdo',
 ]);
 
@@ -14,7 +14,7 @@ export const DEFAULT_ELEMENTS: Components = asThemselves([
  * writes the tag cannot know the context. Enable them where it can:
  * `html({ components: BLOCK_ELEMENTS })` or `<T components={BLOCK_ELEMENTS} />`.
  */
-export const BLOCK_ELEMENTS: Components = asThemselves([
+export const BLOCK_ELEMENTS: Record<string, Entry> = asThemselves([
   'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'blockquote', 'pre', 'hr',
   'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'details', 'summary',
 ]);

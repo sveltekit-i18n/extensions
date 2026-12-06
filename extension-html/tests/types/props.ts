@@ -2,7 +2,8 @@ import { I18n } from '@sveltekit-i18n/base';
 import type { Parser } from '@sveltekit-i18n/base';
 import type { ComponentProps } from 'svelte';
 
-import html from '../../src';
+import html, { BLOCK_ELEMENTS } from '../../src';
+import type { Entry } from '../../src';
 
 // The props `<T>` must reject, asserted by compiling. Never run.
 
@@ -12,12 +13,15 @@ const parser: Parser.T<[payload?: Record<string, unknown>, options?: { strict: b
 
 export const typed = new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [html({ onReport: null })] });
 
+export const unmapped = html({ onReport: null, components: { b: undefined } });
+
 type Props = ComponentProps<typeof typed.T>;
 
 export const accepted: Props[] = [
   { key: 'greeting', params: { name: 'Ann' } },
   { key: 'hint' },
   { key: 'plain', locale: 'en', components: { b: 'strong' } },
+  { key: 'plain', components: { b: 'strong', i: undefined } },
   { key: 'loose', params: { x: 1 } },
 ];
 
@@ -49,3 +53,6 @@ const replaced = new I18n({ parser, extensions: [(i18n: I18n) => ({ instance: i1
 
 // @ts-expect-error -- an extension that replaced the instance leaves no `T`
 export const missing = replaced.T;
+
+// An entry of the exported map reads as an entry, never `undefined`.
+export const block: Entry = BLOCK_ELEMENTS.p;
