@@ -182,6 +182,14 @@ describe('<T>', () => {
     page.destroy();
   });
 
+  it.each([null, undefined])('renders nothing for a message of `%s`, as `{t()}` does', (fallbackValue) => {
+    const i18n = html({ onReport: null })(new I18n({ ...CONFIG, fallbackValue }));
+    const page = render(i18n, () => ({ key: 'missing' }));
+
+    expect(page.html()).toBe('');
+    page.destroy();
+  });
+
   it('repairs malformed markup as a browser does', () => {
     expect(once('a</b>c<i>d').html).toBe('ac<i>d</i>');
     expect(once('<b>x<i>y</b>z').html).toBe('<b>x<i>y</i></b><i>z</i>');
