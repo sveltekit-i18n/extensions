@@ -25,6 +25,7 @@ export const accepted: ComponentProps<typeof typed.T>[] = [
   { key: 'greeting', params: { name: 'Ann' }, args: undefined },
   { key: keys, args: undefined },
   { key: 'greeting', params: { name: 'Ann' }, locale, components: undefined },
+  { key: 'plain', components: { link: undefined, image: undefined } },
 ];
 
 export const plain = new I18n({ initLocale: 'en', parser, extensions: [markdown({ onReport: null })] });

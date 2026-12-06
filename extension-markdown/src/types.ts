@@ -10,19 +10,19 @@ type AnyI18n = I18n<any, any, any, any>;
 /** Entries by the node of a message they render. */
 export type Components = {
   /** A paragraph, once a blank line splits the message; unmapped by default. */
-  paragraph?: Entry;
+  paragraph?: Entry | undefined;
   /** `*text*`; `'em'` by default. */
-  emphasis?: Entry;
+  emphasis?: Entry | undefined;
   /** `**text**`; `'strong'` by default. */
-  strong?: Entry;
+  strong?: Entry | undefined;
   /** `` `text` ``; `'code'` by default. */
-  code?: Entry;
+  code?: Entry | undefined;
   /** `[text](href "title")` and `<https://…>`; `'a'` by default. */
-  link?: Entry;
+  link?: Entry | undefined;
   /** `![alt](src "title")`; unmapped by default, so its description renders. */
-  image?: Entry;
+  image?: Entry | undefined;
   /** Two spaces or a backslash before a line ending; `'br'` by default. */
-  break?: Entry;
+  break?: Entry | undefined;
 };
 
 export type Report = {
