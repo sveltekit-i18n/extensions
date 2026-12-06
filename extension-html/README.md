@@ -147,7 +147,7 @@ The parser runs first and `<T>` reads what it returns, so the parser has to pass
 - [`parser-curly`](https://github.com/sveltekit-i18n/parsers/tree/master/parser-curly), [`parser-mf2`](https://github.com/sveltekit-i18n/parsers/tree/master/parser-mf2), [`parser-i18next`](https://github.com/sveltekit-i18n/parsers/tree/master/parser-i18next) and [`parser-fluent`](https://github.com/sveltekit-i18n/parsers/tree/master/parser-fluent) do. With i18next, keep its default `escapeValue: false`: the extension escapes the payload itself, and an escaped one would render its entities as text. Its unescape marker (`{{- name}}`) creates no markup in `<T>` either, since the payload is escaped before the parser sees it.
   - With curly, a `;` inside an option value still ends the option, an entity's included: write `&amp\;` there, `&amp\\;` in JSON ([escaping](https://github.com/sveltekit-i18n/parsers/tree/master/parser-curly#escaping)).
   - With MF2, write the tags as text: its own markup (`{#link}`) renders no element. The marks MF2 [isolates](https://github.com/sveltekit-i18n/parsers/tree/master/parser-mf2#bidi-isolation) a placeholder with are removed from every attribute but `title` ([Attributes](#attributes)); an attribute the app fills with `t()` keeps them, so build the parser with `bidiIsolation: 'none'` where one interpolates.
-  - With Fluent, the marks it [isolates](https://github.com/sveltekit-i18n/parsers/tree/master/parser-fluent#bidi-isolation) a placeable with are removed as MF2's are; build the parser with `useIsolating: false` where an attribute the app fills with `t()` interpolates. A line of markup after the first must not start with `[`, `*`, `.` or `}`, nor with a tab: indent markup with spaces, or the message fails, comes back raw and is reported ([Whitespace and Line Starts](https://github.com/sveltekit-i18n/parsers/tree/master/parser-fluent#whitespace-and-line-starts)).
+  - With Fluent, the marks it [isolates](https://github.com/sveltekit-i18n/parsers/tree/master/parser-fluent#bidi-isolation) a placeable with are removed as MF2's are; build the parser with `useIsolating: false` where an attribute the app fills with `t()` interpolates. A line of markup after the first must not start with `[`, `*` or `.`, nor with a tab: indent markup with spaces, or the message fails, comes back raw and is reported ([Whitespace and Line Starts](https://github.com/sveltekit-i18n/parsers/tree/master/parser-fluent#whitespace-and-line-starts)). A `}` in text fails it wherever it stands: write it as a string literal, `{ "}" }`.
 - [`parser-icu`](https://github.com/sveltekit-i18n/parsers/tree/master/parser-icu) reads tags as its own rich-text syntax and fails the message. Pass `ignoreTag: true`:
 
   ```ts
@@ -195,11 +195,11 @@ Put the other way round, `html` throws at construction, and its output type carr
 
 ## With SvelteKit
 
-Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#sveltekit) wires, and `data.i18n`, `use()` and `get()` carry `T`. With `sveltekit-i18n` 3.1 or newer, import `defineI18n` from `sveltekit-i18n/kit` instead. The server renders the elements, and the browser hydrates them.
+Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#sveltekit) wires (base 3.1 or newer), and `data.i18n`, `use()` and `get()` carry `T`. With `sveltekit-i18n` 3.1 or newer, import `defineI18n` from `sveltekit-i18n/kit` instead. The server renders the elements, and the browser hydrates them.
 
 ## Size
 
-The markup is parsed with [`parse5`](https://github.com/inikulin/parse5), about 42 kB minified and gzipped with its entity tables — this package's one runtime dependency, and the price of a tree that matches the browser's. With the extension's own code, an app's client bundle grows by about 48 kB gzipped.
+The markup is parsed with [`parse5`](https://github.com/inikulin/parse5), about 42 kB minified and gzipped with its entity tables — this package's one runtime dependency, and the price of a tree that matches the browser's. With the extension's own code, an app's client bundle grows by about 45 kB gzipped.
 
 ## Documentation
 
