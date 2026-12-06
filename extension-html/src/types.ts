@@ -1,7 +1,7 @@
 import type { Extension, I18n } from '@sveltekit-i18n/base';
 import type { Component } from 'svelte';
 
-import type { Entry, Props as PropsOf } from './shared/types.js';
+import type { Entry, Layer, Props as PropsOf } from './shared/types.js';
 
 export type { Entry };
 
@@ -10,9 +10,10 @@ type AnyI18n = I18n<any, any, any, any>;
 /**
  * Entries by the tag a translation names, lower-case: a native element by
  * name (`'strong'` for `<b>`), a component, either of them with props of the
- * app's own, or `null`, which unmaps a tag a lower layer maps.
+ * app's own, or `null`, which unmaps a tag a lower layer maps. An entry of
+ * `undefined` is none, so a lower layer's entry applies.
  */
-export type Components = Record<string, Entry>;
+export type Components = Layer;
 
 export type Report = {
   code: 'tag-unmapped' | 'tag-dropped' | 'attribute-dropped' | 'url-blocked' | 'nesting-invalid';
