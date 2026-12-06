@@ -204,6 +204,14 @@ describe('<T>', () => {
     page.destroy();
   });
 
+  it.each([null, undefined])('renders nothing for a message of `%s`, as `{t()}` does', (fallbackValue) => {
+    const i18n = markdown({ onReport: null })(new I18n({ ...CONFIG, fallbackValue }));
+    const page = render(i18n, () => ({ key: 'missing' }));
+
+    expect(page.html()).toBe('');
+    page.destroy();
+  });
+
   it('drops the line endings a message ends with, and keeps its spaces otherwise', () => {
     expect(once('foo  \n').html).toBe('foo');
     expect(once('foo\\\r\n\n').html).toBe('foo\\');

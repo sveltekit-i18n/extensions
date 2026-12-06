@@ -50,7 +50,7 @@ The extension returns the instance it receives, so `new I18n(...)` stays the ins
 
 | Prop | Description |
 |------|-------------|
-| `key` | The key of the message. A key nothing translates renders as `config.fallbackValue`, or else as the key itself, read as markup (no parser is asked), so a key is never built from untrusted data. |
+| `key` | The key of the message. A key nothing translates renders as `config.fallbackValue` when the config states one (nothing for `null` or `undefined`, as `{t()}` renders them), or else as the key itself, read as markup (no parser is asked), so a key is never built from untrusted data. |
 | `params` | The payload, as the first param of `t()`. Required where the `schema` requires it. |
 | `args` | The parser's params after the payload (ICU's `formats`, for instance), as an array. |
 | `locale` | Renders in this locale rather than the active one, as `l()` does. |

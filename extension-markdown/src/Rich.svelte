@@ -6,6 +6,7 @@
   import type { Node } from './parse.js';
   import { inertPayload } from './payload.js';
   import { DEFAULT_COMPONENTS, apply } from './render.js';
+  import { asText } from './shared/markup.js';
   import Parts from './shared/Parts.svelte';
   import { names, resolve } from './shared/resolve.js';
   import type { Components, Options, Report } from './types.js';
@@ -41,19 +42,9 @@
     }
   };
 
-  const text = (value: unknown) => {
-    if (typeof value === 'string') return value;
-
-    try {
-      return String(value);
-    } catch {
-      return '';
-    }
-  };
-
   const parts = $derived.by(() => {
     const payload = inert(params);
-    const message = text(locale === undefined
+    const message = asText(locale === undefined
       ? (i18n.t as (key: string, ...params: unknown[]) => unknown)(key, payload, ...args)
       : (i18n.l as (locale: string, key: string, ...params: unknown[]) => unknown)(locale, key, payload, ...args));
     const parsed = parse(message);

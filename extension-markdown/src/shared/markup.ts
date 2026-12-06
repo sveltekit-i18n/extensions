@@ -26,3 +26,21 @@ export const isAllowedUrl = (value: string, schemes: string[]) => {
 
 /** Elements that take no children; rendered without any. */
 export const VOID_ELEMENTS = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'];
+
+/**
+ * A message as the text it renders: `null` and `undefined` as none, as `{t()}`
+ * renders them, and any other value that is no string as its string, or as
+ * none when that conversion throws.
+ */
+export const asText = (value: unknown) => {
+  if (typeof value === 'string') return value;
+  if (value === null || value === undefined) return '';
+
+  try {
+    // A parser's own value: what its `toString()` gives is its text.
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
+    return String(value);
+  } catch {
+    return '';
+  }
+};
