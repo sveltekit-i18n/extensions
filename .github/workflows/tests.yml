@@ -13,10 +13,18 @@ jobs:
   extension-stores:
     runs-on: ${{ matrix.os }}
     strategy:
+      # A cancelled leg, as a busy macOS runner pool leaves one, must not
+      # cancel the rest.
+      fail-fast: false
       matrix:
         # The two maintained LTS lines; engines declares >=22.
         node-version: [22, 24]
         os: [ubuntu-latest, windows-latest, macOS-latest]
+        # macOS guards the platform, so one Node line covers it: the
+        # organization runs few macOS jobs at once.
+        exclude:
+          - os: macOS-latest
+            node-version: 22
     defaults:
       run:
         working-directory: extension-stores
@@ -41,10 +49,18 @@ jobs:
   extension-html:
     runs-on: ${{ matrix.os }}
     strategy:
+      # A cancelled leg, as a busy macOS runner pool leaves one, must not
+      # cancel the rest.
+      fail-fast: false
       matrix:
         # The two maintained LTS lines; engines declares >=22.
         node-version: [22, 24]
         os: [ubuntu-latest, windows-latest, macOS-latest]
+        # macOS guards the platform, so one Node line covers it: the
+        # organization runs few macOS jobs at once.
+        exclude:
+          - os: macOS-latest
+            node-version: 22
     defaults:
       run:
         working-directory: extension-html
@@ -69,10 +85,18 @@ jobs:
   extension-markdown:
     runs-on: ${{ matrix.os }}
     strategy:
+      # A cancelled leg, as a busy macOS runner pool leaves one, must not
+      # cancel the rest.
+      fail-fast: false
       matrix:
         # The two maintained LTS lines; engines declares >=22.
         node-version: [22, 24]
         os: [ubuntu-latest, windows-latest, macOS-latest]
+        # macOS guards the platform, so one Node line covers it: the
+        # organization runs few macOS jobs at once.
+        exclude:
+          - os: macOS-latest
+            node-version: 22
     defaults:
       run:
         working-directory: extension-markdown
@@ -97,10 +121,18 @@ jobs:
   extension-typed-access:
     runs-on: ${{ matrix.os }}
     strategy:
+      # A cancelled leg, as a busy macOS runner pool leaves one, must not
+      # cancel the rest.
+      fail-fast: false
       matrix:
         # The two maintained LTS lines; engines declares >=22.
         node-version: [22, 24]
         os: [ubuntu-latest, windows-latest, macOS-latest]
+        # macOS guards the platform, so one Node line covers it: the
+        # organization runs few macOS jobs at once.
+        exclude:
+          - os: macOS-latest
+            node-version: 22
     defaults:
       run:
         working-directory: extension-typed-access
