@@ -118,6 +118,8 @@ The store shape matches sveltekit-i18n v2 with these differences:
 - `loading.toPromise()` was removed — await `loadTranslations` / `setLocale` / `setRoute` directly.
 - `locale.forceSet()` was removed — use `invalidate()` plus `setLocale()`.
 
+The rest of the move to v3, outside the store surface, is in [Upgrading from v2](https://github.com/sveltekit-i18n/lib/blob/master/docs/TROUBLESHOOTING.md#upgrading-from-v2) and the [migration table](https://github.com/sveltekit-i18n/lib/blob/master/docs/README.md#migrating-from-v2).
+
 ## Documentation
 
 - 🌐 [sveltekit-i18n.github.io](https://sveltekit-i18n.github.io) – The documentation site, with a live playground
