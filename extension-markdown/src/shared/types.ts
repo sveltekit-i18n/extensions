@@ -17,6 +17,15 @@ export type Layer = { [name: string]: Entry | undefined };
  */
 export type Rendered = string | { render: string | Component<any>; tag: string; props: Record<string, unknown>; children: Rendered[] };
 
+declare global {
+  // A core before 3.1 declares no registry.
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace SvelteKitI18n {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface Register {}
+  }
+}
+
 type IsAny<T> = 0 extends 1 & T ? true : false;
 
 type Args<T extends unknown[]> = [] extends T ? { args?: T | undefined } : { args: T };
@@ -53,9 +62,32 @@ type Flat<T> = { [K in keyof T]: T[K] };
 type Rest<K, T> = [K] extends [never] ? never : { key: K } & T;
 
 /**
+ * The documents the app registers (`SvelteKitI18n.Register['documents']`, a
+ * map of key to payload as a schema is), for the schema registered beside
+ * them: `never` with none registered, and for a schema the registered one is
+ * not assignable to and from.
+ */
+type Documents<S> = [S] extends [never]
+  ? never
+  : SvelteKitI18n.Register extends { schema: infer R; documents: infer D }
+    ? [S] extends [R] ? [R] extends [S] ? D : never : never
+    : never;
+
+/** A member per key of `S` that takes params of its own; none without a schema. */
+type Keyed<S, P extends unknown[], L extends string, C> = [S] extends [never]
+  ? never
+  : {
+    [K in Exclude<Schema.Key<S>, Plain<S, P>>]: Flat<{ key: K } & Common<L, C> & Split<Schema.Params<S, K, P>>>
+  }[Exclude<Schema.Key<S>, Plain<S, P>>];
+
+/** The keys of `S` the member without params takes; none without a schema. */
+type Loose<S, P extends unknown[]> = [S] extends [never] ? never : Bare<S, P> | Plain<S, P>;
+
+/**
  * `<T>`'s props, with `C` as the usage's layer of the map: a union over the
  * schema's keys, so a key narrows its own payload, and one without a schema
- * takes any key and the parser's params. One more member takes every key that
+ * takes any key and the parser's params. The keys of the documents registered
+ * beside the schema are taken as the schema's own are. One more member takes every key that
  * needs no params, so a key held in a variable typed by a union of those keys
  * renders too: TypeScript matches an object against a union of more than 25
  * members by discriminant only. It also takes the keys without a payload,
@@ -71,7 +103,6 @@ type Rest<K, T> = [K] extends [never] ? never : { key: K } & T;
 export type Props<I, C> = I extends I18n<infer P, any, infer S, infer L>
   ? [S] extends [never]
     ? { key: string } & Common<L, C> & Split<P>
-    : {
-      [K in Exclude<Schema.Key<S>, Plain<S, P>>]: Flat<{ key: K } & Common<L, C> & Split<Schema.Params<S, K, P>>>
-    }[Exclude<Schema.Key<S>, Plain<S, P>>] | Rest<Bare<S, P> | Plain<S, P>, Common<L, C> & Split<Schema.Params<S, never, P>>>
+    : Keyed<S, P, L, C> | Keyed<Documents<S>, P, L, C>
+      | Rest<Loose<S, P> | Loose<Documents<S>, P>, Common<L, C> & Split<Schema.Params<S, never, P>>>
   : never;

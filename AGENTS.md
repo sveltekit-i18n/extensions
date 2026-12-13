@@ -163,7 +163,11 @@ workflow.
   extension added. What both render with lives in each package's
   `src/shared/`, byte for byte the same, which
   `extension-markdown/tests/specs/shared.spec.ts` checks; a change to one copy
-  is made to both in the same commit.
+  is made to both in the same commit. `<T>`'s props take the keys of the
+  instance's schema and, for the registered schema, the keys of
+  `SvelteKitI18n.Register['documents']`, which the core does not read; a
+  type test of that registration is a program of its own
+  (`tests/types/documents/`), outside `typecheck` and ESLint.
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.
