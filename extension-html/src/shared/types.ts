@@ -1,4 +1,4 @@
-import type { Config, I18n, Schema } from '@sveltekit-i18n/base';
+import type { Config, I18n, Matcher, Schema } from '@sveltekit-i18n/base';
 import type { Component } from 'svelte';
 
 /**
@@ -10,6 +10,12 @@ export type Entry = string | Component<any> | { component: string | Component<an
 
 /** A layer of the component map, by the names a message uses. */
 export type Layer = { [name: string]: Entry | undefined };
+
+/**
+ * What a format renders: a message by its key, exactly or by a `RegExp`, or
+ * one a predicate of the key and the message takes.
+ */
+export type Match = Matcher<[key: string, message: string]>;
 
 /**
  * A part as it renders: text, or a native element or a component with its
@@ -106,3 +112,14 @@ export type Props<I, C> = I extends I18n<infer P, any, infer S, infer L>
     : Keyed<S, P, L, C> | Keyed<Documents<S>, P, L, C>
       | Rest<Loose<S, P> | Loose<Documents<S>, P>, Common<L, C> & Split<Schema.Params<S, never, P>>>
   : never;
+
+/** The maps of the formats on `I`'s `T` before, as its brand carries them. */
+export type Prior<I> = I extends { readonly '~T'?: infer C } ? unknown extends C ? unknown : NonNullable<C> : unknown;
+
+/**
+ * `I` with a `T` that takes `C` over the maps of the formats already on it,
+ * as one flat map. Each format intersects its own `T`, whose signature is the
+ * one Svelte reads, being the last; the brand, a type only, carries the maps
+ * to the next format by intersection, so the instance type is never rewritten.
+ */
+export type WithT<I, C> = I & { T: Component<Props<I, Prior<I> & C>>; readonly '~T'?: C };

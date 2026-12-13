@@ -71,6 +71,7 @@ markdown({
 |--------|-------------|
 | `onReport` | Required: where the reports of what a message could not render go (see [Reports](#reports)); `null` discards them. |
 | `components` | The app's layer of the component map. |
+| `match` | The messages this format renders when `T` has another format too (see [Several formats](#several-formats)); every one without it. |
 
 ## Syntax
 
@@ -175,6 +176,33 @@ type Report = {
 
 A report is made each time the message renders — on the server and again in the browser, and on every change of a prop, the locale or the translations — so a channel that counts should deduplicate. A channel that throws does not stop the render.
 
+## Several formats
+
+[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html) adds a format to `T` too. With both in the pipe, `T` renders each message with one of them, and `match` says which messages a format takes:
+
+```ts
+import html from '@sveltekit-i18n/extension-html';
+import markdown from '@sveltekit-i18n/extension-markdown';
+
+export const i18n = new I18n({
+  ...config,
+  extensions: [
+    html({ onReport: console.warn }),
+    markdown({ onReport: console.warn, match: [/^docs\./, 'legal.terms'] }),
+  ],
+});
+```
+
+Here every key under `docs.` and the key `legal.terms` render as Markdown, and every other one as HTML.
+
+- **Order.** `T` asks the formats from the one applied last to the first, and the first that takes the message renders it. A message none takes renders with the format applied first, whose `match` is therefore never evaluated. A format without `match` takes every message, so it goes first in the pipe: anywhere else it would leave the formats before it none, and `markdown(…)` throws at construction. A second `markdown(…)` in the pipe replaces the first one's format where it stands.
+- **Matchers.** A string takes a key exactly. A `RegExp` takes a key it matches, tested from the start of the key every time, as the core tests a loader route: it keeps no state between messages and never moves the pattern's `lastIndex`, so `g` changes nothing and `y` anchors it at the start of the key. It runs on the key at every render that reaches it, so where a key can come from a visitor it must not backtrack. A predicate `(key, message) => boolean` takes a message only when it returns `true`, and is given the message as the text `t()` returns — `l()` for a `locale` — with the payload made inert as this format makes it (see [Payloads](#payloads)), so a delimiter a payload brings stands in as a noncharacter and reads as no syntax; a predicate that throws takes nothing. Any other entry throws as the extension is built. The message is made only when a predicate is reached, once per format: a call of `t()` beside the render's own, so a parser that reports on a message, as `parser-curly` does, reports it twice.
+- **A predicate must be pure.** It runs inside the render, as part of what the render derives: it must write no state and have no effects.
+- **The choice is made per render**, and follows the key, the locale and the translations as the rest of `<T>` does: a predicate that reads the message moves a key to another format once a translation or the locale changes.
+- **One format** renders as it does alone: its `match` is checked as the extension is built, and never evaluated.
+- **The map.** Each format's `components` option is its own. The `components` prop takes one map of the entries of every format, typed as both maps together; each format reads the names it renders — `extension-html` every tag a message uses, `extension-markdown` its nodes — so an entry under a node's name, such as `strong`, `code` or `link`, applies to that node and to a tag of that name alike.
+- **Versions.** Both packages compose only at versions that do: with one that does not, construction throws. When the copy applied second composes, its error says to update both; an older one applied second says to use one of the two, and updating both is the fix all the same. An `extension-html` older than 3.0.3 does not check: after `markdown`, it replaces its `T` without a word.
+
 ## Other extensions
 
 An extension whose output is no instance — such as [`extension-stores`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-stores) — goes after this one, and `T` is then at `instance.T`:
@@ -183,9 +211,7 @@ An extension whose output is no instance — such as [`extension-stores`](https:
 export const { t, locale, instance: { T } } = new I18n({ ...config, extensions: [markdown({ onReport: console.warn }), stores] });
 ```
 
-Put the other way round, `markdown` throws at construction, and its output type carries no `T`. [`extension-typed-access`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access) returns an output that is still an instance, so `markdown` may go after it and adds `T` beside the tree: `extensions: [typedAccess, markdown({ onReport: console.warn })]`. `markdown` is a factory of the options: `extensions: [markdown]` and `markdown()` throw too.
-
-[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html) adds a `T` too, rendering markup: an instance takes one of the two, and the second of them in a pipe throws at construction rather than replace the first's `T`. An `extension-html` older than 3.0.3 does not check: after `markdown`, it replaces its `T` without a word.
+Put the other way round, `markdown` throws at construction, and its output type carries no `T`. [`extension-typed-access`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access) returns an output that is still an instance, so `markdown` may go after it and adds `T` beside the tree: `extensions: [typedAccess, markdown({ onReport: console.warn })]`. With several formats, put typed-access before all of them, `[typedAccess, html(…), markdown(…)]`: between them, `T` is typed with the map of the formats after it alone, and `output.instance.T` keeps the `T` of the formats before it. `extension-stores` still goes last. `markdown` is a factory of the options: `extensions: [markdown]` and `markdown()` throw too.
 
 ## With SvelteKit
 

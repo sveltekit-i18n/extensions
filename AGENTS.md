@@ -62,7 +62,9 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   gets per update and times subscribing and an update reaching subscribers;
   `extension-html` and `extension-markdown` time a server render per kind of
   message, markdown's crafted ones at two sizes, so a step that grows faster
-  than the message shows as a ratio. Each package's
+  than the message shows as a ratio, and one through a `T` of two formats
+  that routes the message to the package's own by its key and by a
+  predicate. Each package's
   heap rows run under `--expose-gc --max-opt=0` and are bounded — per call,
   per subscription, per render and per instance wrapped and dropped, after
   enough of them that a `WeakMap`'s table has grown to the size it is read
@@ -158,9 +160,17 @@ workflow.
   way at runtime: `extension-typed-access` types every member of the core, so
   it forwards every member the instance has, own or inherited, never a list,
   and a member a core adds reaches it without a release.
-- `extension-html` and `extension-markdown` each add `T`, so an instance takes
-  one of them: each replaces a `T` it made itself and refuses one another
-  extension added. What both render with lives in each package's
+- `extension-html` and `extension-markdown` are formats of one `T`. A `T`
+  lists its formats under `Symbol.for('sveltekit-i18n.extension.T@1')`, a
+  frozen list of `{ name, takes, render, options }` holding no instance, so
+  any copy of either package composes with it: a format replaces one of its
+  own name where it stands, or is added last, and a `T` without that list
+  throws. The version is a contract between the copies and changes whenever
+  an entry does. With one format `T` is that format's render and `match` is
+  never evaluated; with more, a dispatcher derives the format per render,
+  asking from the last applied to the first, and the first renders a message
+  none takes. A format without `match` takes every message, so it throws
+  anywhere but first. What both render with lives in each package's
   `src/shared/`, byte for byte the same, which
   `extension-markdown/tests/specs/shared.spec.ts` checks; a change to one copy
   is made to both in the same commit. `<T>`'s props take the keys of the
