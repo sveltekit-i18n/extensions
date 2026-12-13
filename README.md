@@ -87,6 +87,30 @@ export const i18n = new I18n({
 
 With `extension-html` beside it, `T` renders each message with one of the two, as `match` routes it. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown#readme) for the syntax, the component map and the parsers it works with.
 
+### [@sveltekit-i18n/extension-slate](https://github.com/sveltekit-i18n/extensions/tree/master/extension-slate)
+
+Adds a `T` component that renders the Slate rich-text documents a catalogue holds — the trees a headless CMS such as Strapi delivers — as elements and Svelte components: each text leaf goes through the parser, the element types and marks map to the app's own components, and URLs are gated by scheme, no `{@html}`.
+
+```sh
+npm i @sveltekit-i18n/base @sveltekit-i18n/extension-slate
+```
+
+```ts
+import I18n from '@sveltekit-i18n/base';
+import slate from '@sveltekit-i18n/extension-slate';
+
+export const i18n = new I18n({
+  ...config,
+  extensions: [slate({ onReport: console.warn })],
+});
+```
+
+```svelte
+<i18n.T key="article" params={{ name }} />
+```
+
+With `extension-html` or `extension-markdown` beside it, `T` renders the keys that hold a document with this format and every other one with theirs. It also exports `documentsFactory`, the detector [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/typegen) types those keys by. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-slate#readme) for the vocabulary, the component map and the limits.
+
 ### [@sveltekit-i18n/extension-typed-access](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access)
 
 Adds typed member access, `t.cart.summary.itemCount({ count: 3 })`, beside `t('cart.summary.itemCount', { count: 3 })`: the tree is typed from the app's schema and every call goes through the instance's own `t`.
@@ -111,7 +135,7 @@ It composes with `extension-stores` placed after it (`extensions: [typedAccess, 
 
 ## Combining Extensions
 
-`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` goes beside `extension-html` there, `[typedAccess, html(…), markdown({ …, match: [/^docs\./] }), stores]`: `T` then asks the format applied last first whether it takes a message — by its key, exactly or by a `RegExp`, or by a predicate of the key and the message — and the format applied first renders every message no other one takes.
+`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` goes beside `extension-html` there, `[typedAccess, html(…), markdown({ …, match: [/^docs\./] }), stores]`: `T` then asks the format applied last first whether it takes a message — by its key, exactly or by a `RegExp`, or by a predicate of the key and the message — and the format applied first renders every message no other one takes. `extension-slate` goes anywhere among them, `[typedAccess, html(…), slate(…), stores]`: without `match` it takes the keys whose value is a document, and no other.
 
 ## Creating Custom Extensions
 

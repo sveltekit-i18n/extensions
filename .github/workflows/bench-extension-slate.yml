@@ -1,0 +1,28 @@
+name: Slate extension bench
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - extension-slate/src/**
+      - extension-slate/bench/**
+      - extension-slate/package.json
+      - extension-slate/package-lock.json
+      - extension-slate/tsconfig.json
+      - bench/**
+      - .github/workflows/bench-extension-slate.yml
+      - .github/workflows/bench.yml
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: bench-${{ github.event.pull_request.number }}-extension-slate
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    uses: ./.github/workflows/bench.yml
+    with:
+      package: extension-slate

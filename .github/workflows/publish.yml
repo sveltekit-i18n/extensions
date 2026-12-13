@@ -11,6 +11,7 @@ on:
             - extension-stores
             - extension-html
             - extension-markdown
+            - extension-slate
             - extension-typed-access
         version:
           description: 'Version'
