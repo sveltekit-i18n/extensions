@@ -118,6 +118,52 @@ jobs:
         env:
           tests: true
 
+  extension-slate:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # A cancelled leg, as a busy macOS runner pool leaves one, must not
+      # cancel the rest.
+      fail-fast: false
+      matrix:
+        # The two maintained LTS lines; engines declares >=22.
+        node-version: [22, 24]
+        os: [ubuntu-latest, windows-latest, macOS-latest]
+        # macOS guards the platform, so one Node line covers it: the
+        # organization runs few macOS jobs at once.
+        exclude:
+          - os: macOS-latest
+            node-version: 22
+    defaults:
+      run:
+        working-directory: extension-slate
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # The suite composes this format with the two beside it, from their
+      # source, which resolves their dependencies from their own installs.
+      - name: Install extension-html
+        run: npm ci
+        working-directory: extension-html
+
+      - name: Install extension-markdown
+        run: npm ci
+        working-directory: extension-markdown
+
+      - name: Test
+        run: npm run test
+        env:
+          tests: true
+
   extension-typed-access:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -158,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [extension-stores, extension-html, extension-markdown, extension-typed-access]
+        package: [extension-stores, extension-html, extension-markdown, extension-slate, extension-typed-access]
     defaults:
       run:
         working-directory: ${{ matrix.package }}

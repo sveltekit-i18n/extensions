@@ -64,7 +64,9 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   message, markdown's crafted ones at two sizes, so a step that grows faster
   than the message shows as a ratio, and one through a `T` of two formats
   that routes the message to the package's own by its key and by a
-  predicate. Each package's
+  predicate; `extension-slate` times a server render per kind of document,
+  and one through a `T` of two formats that takes the document by its shape
+  and by its key. Each package's
   heap rows run under `--expose-gc --max-opt=0` and are bounded — per call,
   per subscription, per render and per instance wrapped and dropped, after
   enough of them that a `WeakMap`'s table has grown to the size it is read
@@ -111,7 +113,10 @@ it so, and absent from `extension-typed-access`' output and its types, which
 read the core's own members — so a declaration never names a member the
 consumer's core lacks.
 `extension-html` and `extension-markdown` read the core's `Matcher` type,
-which base 3.5 adds, and take `^3.5.0`. `npm install` inside a package is the whole setup.
+which base 3.5 adds, and take `^3.5.0`. `extension-slate` reads a missing
+document through `fallbackLocales(locale)` and types its detector by
+`Extension.DocumentsFactory`, both of base 3.5, which is its range.
+`npm install` inside a package is the whole setup.
 
 `extension-typed-access` also tests its composition with `extension-stores`
 (`[typedAccess, stores]`), against the published stores its lockfile holds.
@@ -158,7 +163,7 @@ workflow.
   instance (after the synchronous prefix of the config load).
 - An extension that replaces the instance must expose the original under an
   `instance` key as an escape hatch. One that augments it (`extension-html`,
-  `extension-markdown`)
+  `extension-markdown`, `extension-slate`)
   goes before one whose output is no instance (`extension-stores`), since that
   copies a fixed surface; after one whose output still is one
   (`extension-typed-access`), it augments that output.
@@ -166,26 +171,41 @@ workflow.
   way at runtime: `extension-typed-access` types every member of the core, so
   it forwards every member the instance has, own or inherited, never a list,
   and a member a core adds reaches it without a release.
-- `extension-html` and `extension-markdown` are formats of one `T`. A `T`
+- `extension-html`, `extension-markdown` and `extension-slate` are formats
+  of one `T`. A `T`
   lists its formats under `Symbol.for('sveltekit-i18n.extension.T@1')`, a
   frozen list of `{ name, takes, render, options }` holding no instance, so
-  any copy of either package composes with it: a format replaces one of its
+  any copy of any of them composes with it: a format replaces one of its
   own name where it stands, or is added last, and a `T` without that list
   throws. The version is a contract between the copies and changes whenever
   an entry does. With one format `T` is that format's render and `match` is
   never evaluated; with more, a dispatcher derives the format per render,
   asking from the last applied to the first, and the first renders a message
   none takes. A format without `match` takes every message, so it throws
-  anywhere but first. What both render with lives in each package's
-  `src/shared/`, byte for byte the same, which
-  `extension-markdown/tests/specs/shared.spec.ts` checks; a change to one copy
-  is made to both in the same commit. `<T>`'s props take the keys of the
+  anywhere but first; `extension-slate` without `match` takes the keys whose
+  value is a document, so it stands anywhere. What they render with lives in
+  each package's `src/shared/`, byte for byte the same, which
+  `tests/specs/shared.spec.ts` of `extension-markdown` and of
+  `extension-slate` check against `extension-html`'s; a change to one copy
+  is made to all three in the same commit. `<T>`'s props take the keys of the
   instance's schema and, for the registered schema, the keys of
   `SvelteKitI18n.Register['documents']`, which the core does not read; a
   type test of that registration is a program of its own
   (`tests/types/documents/`), outside `typecheck` and ESLint, and so is
   the probe `cost.spec.ts` counts a document key's cost in, once per
   registration (`cost.small.d.ts`, `cost.large.d.ts`).
+- `extension-slate` renders a document, never a string: a list of elements
+  it reads off `rawTranslations` and renders whole from one locale, each text
+  leaf through `l()` under its dot-notated key, which only
+  `preprocess: 'full'` leaves, and no structural field through the parser.
+  One function (`leavesOf`) tells a document by its shape for the render, for
+  the default `match` and for `documentsFactory`, the detector the main entry
+  exports for `@sveltekit-i18n/typegen`, so what is typed as a document is
+  what renders as one. Its nesting check is a rule of its own, no parser, and
+  the package has no runtime dependency. Its `tests/specs/family.spec.ts`
+  composes it with `extension-html` and `extension-markdown` from their
+  source, so the suite needs their installs beside its own (`npm ci` in both,
+  as its job of `tests.yml` runs).
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.
