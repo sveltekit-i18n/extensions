@@ -21,5 +21,7 @@
     "./bench",
     "./*.js",
     "./*.ts"
-  ]
+  ],
+  // A program of its own: its registration would type every instance here.
+  "exclude": ["./tests/types/documents"]
 }
