@@ -7,6 +7,7 @@
   import type { Parser } from '@sveltekit-i18n/base';
 
   import markdown from '../../src';
+  import { other } from './format';
 
   type Many = { [K in `k${0 | 1 | 2}${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`]: void };
   type Schema = Many & { greeting: { name: string }; hint: { n?: number } };
@@ -21,6 +22,8 @@
     extensions: [markdown({ onReport: null })],
   });
   const loose = new I18n({ parser, extensions: [markdown({ onReport: null })] });
+  const before = new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [markdown({ onReport: null }), other] });
+  const after = new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [other, markdown({ onReport: null, match: ['greeting'] })] });
 
   const { many, bare }: { many: keyof Many; bare: keyof Many | 'hint' } = $props();
 </script>
@@ -34,3 +37,8 @@
 <typed.T key={bare} />
 
 <loose.T key="anything" params={{ any: 'thing' }} />
+
+<before.T key="greeting" params={{ name: 'Ann' }} components={{ emphasis: 'i', other: 'em' }} />
+<before.T key={bare} components={{ other: null }} />
+<after.T key="greeting" params={{ name: 'Ann' }} components={{ emphasis: 'i', other: 'em' }} />
+<after.T key="k00" />

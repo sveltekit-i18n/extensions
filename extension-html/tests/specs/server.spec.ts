@@ -1,6 +1,7 @@
 import { I18n } from '@sveltekit-i18n/base';
 import { defaultTreeAdapter, html as parse5, parseFragment } from 'parse5';
 import type { DefaultTreeAdapterTypes } from 'parse5';
+import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 
@@ -9,6 +10,7 @@ import type { Report } from '../../src';
 import Link from '../components/Link.svelte';
 import Page from '../components/Page.svelte';
 import { CONFIG } from '../data';
+import { other } from '../format';
 
 const ssr = (props: Record<string, unknown>, components = {}) => {
   const reports: Report[] = [];
@@ -66,5 +68,13 @@ describe('<T> on the server', () => {
       .join('');
 
     expect(text).toBe('\nx');
+  });
+
+  it('renders with the format a `T` of several formats chooses', () => {
+    const i18n = new I18n({ ...CONFIG, extensions: [other(), html({ onReport: null, match: [/^greet/] })] as never }) as unknown as { T: Component<any> };
+    const ssr = (props: Record<string, unknown>) => render(Page, { props: { i18n, props } }).body.replace(/<!--[^>]*-->/g, '');
+
+    expect(ssr({ key: 'greeting', params: { name: 'Ann' } })).toBe('Hi <b>Ann</b>, read <a href="/docs">the docs</a>');
+    expect(ssr({ key: 'plain' })).toBe('<span data-format="other">Hello!</span>');
   });
 });

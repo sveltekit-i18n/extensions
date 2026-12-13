@@ -85,7 +85,7 @@ export const i18n = new I18n({
 <i18n.T key="intro" params={{ name }} />
 ```
 
-An instance takes `extension-html` or this one, not both: each adds `T`. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown#readme) for the syntax, the component map and the parsers it works with.
+With `extension-html` beside it, `T` renders each message with one of the two, as `match` routes it. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown#readme) for the syntax, the component map and the parsers it works with.
 
 ### [@sveltekit-i18n/extension-typed-access](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access)
 
@@ -111,7 +111,7 @@ It composes with `extension-stores` placed after it (`extensions: [typedAccess, 
 
 ## Combining Extensions
 
-`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` takes the place of `extension-html` there, never a place beside it.
+`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` goes beside `extension-html` there, `[typedAccess, html(…), markdown({ …, match: [/^docs\./] }), stores]`: `T` then asks the format applied last first whether it takes a message — by its key, exactly or by a `RegExp`, or by a predicate of the key and the message — and the format applied first renders every message no other one takes.
 
 ## Creating Custom Extensions
 

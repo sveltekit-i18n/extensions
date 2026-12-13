@@ -1,11 +1,14 @@
 import { I18n } from '@sveltekit-i18n/base';
 import { flushSync } from 'svelte';
+import type { Component } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 
 import markdown from '../../src';
 import type { Options, Report } from '../../src';
 import Link from '../components/Link.svelte';
-import { CONFIG } from '../data';
+import Other from '../components/Other.svelte';
+import { CONFIG, parser } from '../data';
+import { entry, foreign, FORMATS, formatsOf, other } from '../format';
 import { render } from '../render';
 import { cell } from '../state.svelte';
 
@@ -362,5 +365,205 @@ describe('reports', () => {
     render(i18n, () => ({ key: 'picture', locale: 'cs' })).destroy();
 
     expect(reports.map(({ code, node, key, locale }) => [code, node, key, locale])).toEqual([['node-unmapped', 'image', 'picture', 'cs']]);
+  });
+});
+
+describe('composition', () => {
+  type Composed = I18n & { T: Component<any> };
+
+  // The pipe as an app types it is asserted in `types/props.ts`.
+  const pipe = (extensions: unknown[], translations: Record<string, Record<string, string>> = {}, config: Partial<typeof CONFIG> = {}) => new I18n({
+    ...CONFIG,
+    ...config,
+    translations: Object.fromEntries(Object.entries(CONFIG.translations).map(([locale, table]) => [locale, { ...table, ...translations[locale] }])),
+    extensions: extensions as never,
+  }) as unknown as Composed;
+
+  const shown = (i18n: { T: Component<any> }, props: Record<string, unknown>) => {
+    const page = render(i18n, () => props);
+    const markup = page.html();
+
+    page.destroy();
+
+    return markup;
+  };
+
+  const GREETING = 'Hi <strong>Ann</strong>, read <a href="/docs">the docs</a>';
+  const SOURCE = 'Hi **Ann**, read [the docs](/docs)';
+
+  it('asks the format applied last first, in either order', () => {
+    const before = pipe([markdown({ onReport: null }), other(['greeting'])]);
+    const after = pipe([other(), markdown({ onReport: null, match: ['greeting'] })]);
+
+    expect(shown(before, { key: 'greeting', params: { name: 'Ann' } })).toBe(`<span data-format="other">${SOURCE}</span>`);
+    expect(shown(before, { key: 'plain' })).toBe('Hello!');
+    expect(shown(after, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    expect(shown(after, { key: 'plain' })).toBe('<span data-format="other">Hello!</span>');
+  });
+
+  it('refuses a format without `match` anywhere but first, as it would take every message', () => {
+    const unmatched = /first in the pipe|`match`/;
+
+    expect(() => pipe([markdown({ onReport: null }), other()])).toThrow(TypeError);
+    expect(() => pipe([markdown({ onReport: null }), other()])).toThrow(unmatched);
+    expect(() => pipe([other(), markdown({ onReport: null })])).toThrow(unmatched);
+    expect(() => pipe([other(), markdown({ onReport: null, match: ['plain'] }), markdown({ onReport: null })])).toThrow(unmatched);
+    expect(() => pipe([markdown({ onReport: null }), other(['plain']), markdown({ onReport: null })])).not.toThrow();
+    expect(() => pipe([markdown({ onReport: null }), other([])])).not.toThrow();
+  });
+
+  it('renders with the format applied first a message no other one takes', () => {
+    const i18n = pipe([markdown({ onReport: null }), other(['x']), other([/^y/], 'third')]);
+
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+  });
+
+  it('matches a key by a `RegExp`, without the state `g` gives it', () => {
+    const i18n = pipe([other(), markdown({ onReport: null, match: [/^greet/g] })]);
+    const props = cell<Record<string, unknown>>({ key: 'greeting', params: { name: 'Ann' } });
+    const page = render(i18n, () => props.value);
+
+    expect(page.html()).toBe(GREETING);
+
+    props.value = { key: 'plain' };
+    flushSync();
+    expect(page.html()).toBe('<span data-format="other">Hello!</span>');
+
+    props.value = { key: 'greeting', params: { name: 'Ann' } };
+    flushSync();
+    expect(page.html()).toBe(GREETING);
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    page.destroy();
+  });
+
+  it('anchors a sticky `RegExp` at the start of the key, at every render', () => {
+    const pattern = Object.freeze(/greet/y);
+    const i18n = pipe([other(), markdown({ onReport: null, match: [pattern, /eet/y] })]);
+
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    expect(pattern.lastIndex).toBe(0);
+
+    const unanchored = pipe([other(), markdown({ onReport: null, match: [/eet/y] })]);
+
+    expect(shown(unanchored, { key: 'greeting', params: { name: 'Ann' } })).toBe(`<span data-format="other">${SOURCE}</span>`);
+  });
+
+  it('takes a message by a predicate only when it returns `true`', () => {
+    const truthy = pipe([other(), markdown({ onReport: null, match: [(() => 'yes') as never, (() => 1) as never] })]);
+    const taking = pipe([other(), markdown({ onReport: null, match: [() => true] })]);
+
+    expect(shown(truthy, { key: 'greeting', params: { name: 'Ann' } })).toBe(`<span data-format="other">${SOURCE}</span>`);
+    expect(shown(taking, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+  });
+
+  it('hands a predicate the key and the message with the payload made inert, made once, and only when one is reached', () => {
+    const predicate = vi.fn<(key: string, message: string) => boolean>(() => false);
+    const parse = vi.fn(parser.parse);
+    const i18n = pipe([other(), markdown({ onReport: null, match: ['plain', predicate, predicate] })], {}, { parser: { parse } });
+
+    expect(shown(i18n, { key: 'greeting', params: { name: '<i>' } })).toBe('<span data-format="other">Hi **&lt;i&gt;**, read [the docs](/docs)</span>');
+    expect(predicate.mock.calls).toEqual([
+      ['greeting', 'Hi **\uFDD8i\uFDD9**, read [the docs](/docs)'],
+      ['greeting', 'Hi **\uFDD8i\uFDD9**, read [the docs](/docs)'],
+    ]);
+    // Once for the predicates, once for the render.
+    expect(parse).toHaveBeenCalledTimes(2);
+
+    parse.mockClear();
+    predicate.mockClear();
+    expect(shown(i18n, { key: 'plain' })).toBe('Hello!');
+    expect(predicate).not.toHaveBeenCalled();
+    expect(parse).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a predicate that throws as taking nothing', () => {
+    const i18n = pipe([other(), markdown({ onReport: null, match: [() => { throw new Error('predicate'); }, 'plain'] })]);
+
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(`<span data-format="other">${SOURCE}</span>`);
+    expect(shown(i18n, { key: 'plain' })).toBe('Hello!');
+  });
+
+  it('chooses again as the key, the active locale and the tables change', async () => {
+    const tagged = (_: string, message: string) => message.includes('**');
+    const i18n = pipe([other(), markdown({ onReport: null, match: [tagged] })], { en: { k: 'plain' }, cs: { k: '**tučně**' } });
+    const props = cell<Record<string, unknown>>({ key: 'plain' });
+    const page = render(i18n, () => props.value);
+
+    expect(page.html()).toBe('<span data-format="other">Hello!</span>');
+
+    props.value = { key: 'greeting', params: { name: 'Ann' } };
+    flushSync();
+    expect(page.html()).toBe(GREETING);
+
+    props.value = { key: 'k' };
+    flushSync();
+    expect(page.html()).toBe('<span data-format="other">plain</span>');
+
+    await i18n.setLocale('cs');
+    flushSync();
+    expect(page.html()).toBe('<strong>tučně</strong>');
+
+    i18n.addTranslations({ cs: { k: 'prostý' } });
+    flushSync();
+    expect(page.html()).toBe('<span data-format="other">prostý</span>');
+    page.destroy();
+  });
+
+  it('composes with the formats of a `T` another copy of either package made, replacing its own where it stands', () => {
+    const takesAll = vi.fn(() => true);
+    const i18n = pipe([foreign([entry('markdown', takesAll), entry('other', (_, { key }) => key === 'plain')]), markdown({ onReport: null })]);
+
+    expect(formatsOf(i18n)?.map(({ name, render }) => [name, render === Other])).toEqual([['markdown', false], ['other', true]]);
+    expect(Object.isFrozen(formatsOf(i18n))).toBe(true);
+    expect(shown(i18n, { key: 'plain' })).toBe('<span data-format="other">Hello!</span>');
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    expect(takesAll).not.toHaveBeenCalled();
+  });
+
+  it('lists its format on a `T` of its own, under the registry', () => {
+    const options = { onReport: null, match: ['plain'] };
+    const i18n = pipe([markdown(options)]);
+
+    expect(formatsOf(i18n)).toEqual([{ name: 'markdown', takes: expect.any(Function), render: expect.any(Function), options }]);
+    expect(Object.isFrozen(formatsOf(i18n)?.[0])).toBe(true);
+  });
+
+  it('renders as one format would with a `T` of one format, and never evaluates its `match`', () => {
+    const predicate = vi.fn(() => false);
+    const i18n = pipe([markdown({ onReport: null, match: [predicate] })]);
+
+    expect(shown(i18n, { key: 'greeting', params: { name: 'Ann' } })).toBe(GREETING);
+    expect(predicate).not.toHaveBeenCalled();
+    expect(shown(pipe([markdown({ onReport: null }), markdown({ onReport: null, match: [] })]), { key: 'plain' })).toBe('Hello!');
+  });
+
+  it('refuses a `T` whose registry holds something else', () => {
+    const shaped = (value: unknown) => () => markdown({ onReport: null })(Object.assign(new I18n(CONFIG), {
+      T: Object.defineProperty(() => undefined, FORMATS, { value }),
+    }));
+
+    expect(shaped(Object.freeze([{ name: 'x' }]))).toThrow(/update both packages/i);
+    expect(shaped(Object.freeze([]))).toThrow(TypeError);
+    expect(shaped([entry('x')])).toThrow(TypeError);
+    expect(shaped(Object.freeze([entry('markdown')]))).not.toThrow();
+  });
+
+  it('hands a format its own options, whatever `options` `<T>` is given', () => {
+    const props = { key: 'greeting', params: { name: 'Ann' } };
+    const one = pipe([markdown({ onReport: null })]);
+    const two = pipe([other(), markdown({ onReport: null, match: ['greeting'] })]);
+
+    for (const i18n of [one, two]) {
+      expect(shown(i18n, { ...props, options: undefined })).toBe(GREETING);
+      expect(shown(i18n, { ...props, options: { onReport: null, components: { strong: null } } })).toBe(GREETING);
+    }
+  });
+
+  it('refuses a `match` that is no list, or holds an entry that is no matcher', () => {
+    expect(() => markdown({ onReport: null, match: 'plain' as never })).toThrow(TypeError);
+    expect(() => markdown({ onReport: null, match: ['plain', 5] as never })).toThrow(TypeError);
+    expect(() => markdown({ onReport: null, match: [null] as never })).toThrow(TypeError);
+    expect(() => markdown({ onReport: null, match: ['plain', /^p/, () => true] })).not.toThrow();
   });
 });

@@ -3,6 +3,8 @@ import type { Parser } from '@sveltekit-i18n/base';
 import type { ComponentProps } from 'svelte';
 
 import markdown from '../../src';
+import type { Props } from '../../src';
+import { other } from './format';
 
 // The props `<T>` must reject, asserted by compiling. Never run.
 
@@ -12,16 +14,16 @@ const parser: Parser.T<[payload?: Record<string, unknown>, options?: { strict: b
 
 export const typed = new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [markdown({ onReport: null })] });
 
-type Props = ComponentProps<typeof typed.T>;
+type Typed = ComponentProps<typeof typed.T>;
 
-export const accepted: Props[] = [
+export const accepted: Typed[] = [
   { key: 'greeting', params: { name: 'Ann' } },
   { key: 'hint' },
   { key: 'plain', locale: 'en', components: { emphasis: 'i', image: null } },
   { key: 'loose', params: { x: 1 } },
 ];
 
-export const rejected: Props[] = [
+export const rejected: Typed[] = [
   // @ts-expect-error -- a key outside the schema
   { key: 'nope' },
   // @ts-expect-error -- a required payload left out
@@ -51,3 +53,40 @@ const replaced = new I18n({ parser, extensions: [(i18n: I18n) => ({ instance: i1
 
 // @ts-expect-error -- an extension that replaced the instance leaves no `T`
 export const missing = replaced.T;
+
+// A `T` of two formats takes one flat map of both, in either order.
+export const composed = [
+  new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [markdown({ onReport: null, match: [/^g/] }), other] }),
+  new I18n({ initLocale: 'en', parser, schema: {} as Schema, extensions: [other, markdown({ onReport: null, match: ['greeting'] })] }),
+] as const;
+
+type Composed = ComponentProps<(typeof composed)[0]['T']> | ComponentProps<(typeof composed)[1]['T']>;
+
+export const composedAccepted: [Composed[], Composed[]] = [
+  [{ key: 'plain', components: { emphasis: 'i', other: 'em' } }, { key: 'greeting', params: { name: 'Ann' } }],
+  [{ key: 'plain', components: { emphasis: 'i', other: 'em' } }, { key: 'greeting', params: { name: 'Ann' } }],
+];
+
+export const composedRejected: Composed[] = [
+  // @ts-expect-error -- a key outside the schema
+  { key: 'nope' },
+  // @ts-expect-error -- a required payload left out
+  { key: 'greeting' },
+  // @ts-expect-error -- an entry of no format's map
+  { key: 'plain', components: { other: 5 } },
+  // @ts-expect-error -- a node of no format's map
+  { key: 'plain', components: { b: 'strong' } },
+];
+
+// The exported `Props` of a composed instance takes what its `T` takes.
+export const exported: [Props<(typeof composed)[0]>, Props<(typeof composed)[1]>] = [
+  { key: 'plain', components: { emphasis: 'i', other: 'em' } },
+  { key: 'plain', components: { emphasis: 'i', other: 'em' } },
+];
+
+// @ts-expect-error -- `t` still narrows
+composed[0].t('nope');
+// @ts-expect-error -- `t` still narrows
+composed[1].t('nope');
+
+export const match: Parameters<typeof markdown>[0]['match'] = ['key', /^ns\./, (key, message) => key === message, (_, message) => message.includes('x')];

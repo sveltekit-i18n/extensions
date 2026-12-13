@@ -1,9 +1,8 @@
 import type { Extension, I18n } from '@sveltekit-i18n/base';
-import type { Component } from 'svelte';
 
-import type { Entry, Props as PropsOf } from './shared/types.js';
+import type { Entry, Match, Prior, Props as PropsOf, WithT as WithTOf } from './shared/types.js';
 
-export type { Entry } from './shared/types.js';
+export type { Entry, Match } from './shared/types.js';
 
 type AnyI18n = I18n<any, any, any, any>;
 
@@ -41,12 +40,21 @@ export type Options = {
   onReport: ((report: Report) => void) | null;
   /** The app's layer of the component map, over the defaults. */
   components?: Components;
+  /**
+   * The messages this format renders when `T` has more than one. Without
+   * `match` it renders every message no format applied after it takes, and
+   * goes first in the pipe. A string takes a key exactly, a `RegExp` a key it
+   * matches from its start (`g` changes nothing, `y` anchors it), and a
+   * predicate takes one when it returns `true`, given the key and the message `t` returns
+   * with the payload made inert, and must be pure.
+   */
+  match?: readonly Match[];
 };
 
-/** `<T>`'s props: see `PropsOf` in `shared/types.ts`. */
-export type Props<I> = PropsOf<I, Components>;
+/** `<T>`'s props: see `PropsOf` in `shared/types.ts`, with the maps of every format on `I`'s `T`. */
+export type Props<I> = PropsOf<I, Prior<I> & Components>;
 
-export type WithT<I> = I & { T: Component<Props<I>> };
+export type WithT<I> = WithTOf<I, Components>;
 
 /**
  * An input that is no instance — a pipe that put an extension whose output is

@@ -6,7 +6,7 @@
   import { escapePayload, parse } from './parse.js';
   import type { Element } from './parse.js';
   import { apply, hydrates, textOf } from './render.js';
-  import { asText } from './shared/markup.js';
+  import { messageOf } from './shared/match.js';
   import Parts from './shared/Parts.svelte';
   import { names, resolve } from './shared/resolve.js';
   import type { Components, Options, Report } from './types.js';
@@ -33,21 +33,8 @@
     }
   });
 
-  // A payload that cannot be walked (a getter that throws) renders without it.
-  const escaped = (value: unknown) => {
-    try {
-      return escapePayload(value);
-    } catch {
-      return undefined;
-    }
-  };
-
   const parts = $derived.by(() => {
-    const payload = escaped(params);
-    const message = asText(locale === undefined
-      ? (i18n.t as (key: string, ...params: unknown[]) => unknown)(key, payload, ...args)
-      : (i18n.l as (locale: string, key: string, ...params: unknown[]) => unknown)(locale, key, payload, ...args));
-    const parsed = parse(message);
+    const parsed = parse(messageOf(i18n, { key, params, args, locale }, escapePayload));
 
     parsed.dropped.forEach((dropped) => {
       switch (dropped.code) {

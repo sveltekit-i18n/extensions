@@ -1,4 +1,5 @@
 import { I18n } from '@sveltekit-i18n/base';
+import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 
@@ -7,6 +8,7 @@ import type { Components, Report } from '../../src';
 import Link from '../components/Link.svelte';
 import Page from '../components/Page.svelte';
 import { CONFIG } from '../data';
+import { other } from '../format';
 
 const ssr = (props: Record<string, unknown>, components: Components = {}, translations: Record<string, string> = {}) => {
   const reports: Report[] = [];
@@ -51,5 +53,13 @@ describe('<T> on the server', () => {
 
   it('renders paragraphs and breaks as the client does', () => {
     expect(ssr({ key: 'k' }, { paragraph: 'p' }, { k: 'a  \nb\n\nc' }).body).toBe('<p>a<br>b</p>\n\n<p>c</p>');
+  });
+
+  it('renders with the format a `T` of several formats chooses', () => {
+    const i18n = new I18n({ ...CONFIG, extensions: [other(), markdown({ onReport: null, match: [/^greet/] })] as never }) as unknown as { T: Component<any> };
+    const ssr = (props: Record<string, unknown>) => render(Page, { props: { i18n, props } }).body.replace(/<!--[^>]*-->/g, '');
+
+    expect(ssr({ key: 'greeting', params: { name: 'Ann' } })).toBe('Hi <strong>Ann</strong>, read <a href="/docs">the docs</a>');
+    expect(ssr({ key: 'plain' })).toBe('<span data-format="other">Hello!</span>');
   });
 });
