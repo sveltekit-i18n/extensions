@@ -64,8 +64,9 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   message, markdown's crafted ones at two sizes, so a step that grows faster
   than the message shows as a ratio, and one through a `T` of two formats
   that routes the message to the package's own by its key and by a
-  predicate; `extension-slate`, `extension-portable-text` and
-  `extension-prosemirror` time a server render per kind of document, one
+  predicate; `extension-slate`, `extension-portable-text`,
+  `extension-prosemirror` and `extension-contentful` time a server render
+  per kind of document, one
   through a `T` of two formats that takes the document by its shape and by
   its key, and the first render of a document at two sizes, each of a tree
   no render has read. Each package's
@@ -116,7 +117,8 @@ read the core's own members — so a declaration never names a member the
 consumer's core lacks.
 `extension-html` and `extension-markdown` read the core's `Matcher` type,
 which base 3.5 adds, and take `^3.5.0`. `extension-slate`,
-`extension-portable-text` and `extension-prosemirror` read a missing document through
+`extension-portable-text`, `extension-prosemirror` and `extension-contentful`
+read a missing document through
 `fallbackLocales(locale)` and type their detector by
 `Extension.DocumentsFactory`, both of base 3.5, the first core they run on.
 `npm install` inside a package is the whole setup.
@@ -167,7 +169,7 @@ workflow.
 - An extension that replaces the instance must expose the original under an
   `instance` key as an escape hatch. One that augments it (`extension-html`,
   `extension-markdown`, `extension-slate`, `extension-portable-text`,
-  `extension-prosemirror`)
+  `extension-prosemirror`, `extension-contentful`)
   goes before one whose output is no instance (`extension-stores`), since that
   copies a fixed surface; after one whose output still is one
   (`extension-typed-access`), it augments that output.
@@ -176,8 +178,8 @@ workflow.
   it forwards every member the instance has, own or inherited, never a list,
   and a member a core adds reaches it without a release.
 - `extension-html`, `extension-markdown`, `extension-slate`,
-  `extension-portable-text` and `extension-prosemirror` are formats of one
-  `T`. A `T`
+  `extension-portable-text`, `extension-prosemirror` and
+  `extension-contentful` are formats of one `T`. A `T`
   lists its formats under `Symbol.for('sveltekit-i18n.extension.T@1')`, a
   frozen list of `{ name, takes, render, options }` holding no instance, so
   any copy of any of them composes with it: a format replaces one of its
@@ -187,15 +189,16 @@ workflow.
   never evaluated; with more, a dispatcher derives the format per render,
   asking from the last applied to the first, and the first renders a message
   none takes. A format without `match` takes every message, so it throws
-  anywhere but first; `extension-slate`, `extension-portable-text` and
-  `extension-prosemirror` without
+  anywhere but first; `extension-slate`, `extension-portable-text`,
+  `extension-prosemirror` and `extension-contentful` without
   `match` take the keys whose value is a document of their own shape, so
   they stand anywhere. What they render with lives in
   each package's `src/shared/`, byte for byte the same, which
   `tests/specs/shared.spec.ts` of `extension-markdown`, of
-  `extension-slate`, of `extension-portable-text` and of
-  `extension-prosemirror` check against `extension-html`'s; a change to one
-  copy is made to all five in the same commit. `<T>`'s props take the keys of the
+  `extension-slate`, of `extension-portable-text`, of
+  `extension-prosemirror` and of `extension-contentful` check against
+  `extension-html`'s; a change to one copy is made to all six in the same
+  commit. `<T>`'s props take the keys of the
   instance's schema and, for the registered schema, the keys of
   `SvelteKitI18n.Register['documents']`, which the core does not read; a
   type test of that registration is a program of its own
@@ -237,14 +240,16 @@ workflow.
   or by the component map, is no element: `build` keeps it out of the open
   marks, so it ends no run of another, and, where a structure's marks merge,
   makes it once for the leaves next to each other that hold it.
-  `extension-slate`, `extension-portable-text` and
-  `extension-prosemirror` each hold a copy, byte for byte the same, which
-  `tests/specs/structured.spec.ts` of `extension-portable-text` and of
-  `extension-prosemirror` check against `extension-slate`'s; a change to one
-  copy is made to all three in the same commit. It also holds the shape of
+  `extension-slate`, `extension-portable-text`, `extension-prosemirror` and
+  `extension-contentful` each hold a copy, byte for byte the same, which
+  `tests/specs/structured.spec.ts` of `extension-portable-text`, of
+  `extension-prosemirror` and of `extension-contentful` check against
+  `extension-slate`'s; a change to one copy is made to all four in the same
+  commit. It also holds the shape of
   each structured format (`shapes.ts`), so a format leaves another's
-  documents alone — Slate takes no value Portable Text's shape accepts, and
-  a ProseMirror document is an object where the other two are lists —
+  documents alone — Slate takes no value Portable Text's shape accepts, a
+  ProseMirror and a Contentful document are objects where the other two are
+  lists, and Contentful takes no value of ProseMirror's shape —
   and a locale that holds, under a key, a document another structured format
   renders ends the search through the fallback locales, as a string does
   (`isStructured`). A value of any of these shapes beyond its bounds is no
@@ -291,6 +296,25 @@ workflow.
   `extension-markdown`, `extension-slate` and `extension-portable-text` from
   their source, so the suite needs their installs beside its own (`npm ci` in
   all four, as its job of `tests.yml` runs).
+- `extension-contentful` renders a Contentful Rich Text document by that
+  core: an object whose `nodeType` is `document`, its nodes nested by their
+  own `content` down to text nodes of a string `value`. Its `read` turns
+  each `content` into elements, wraps the rows of a table in a body as
+  `extension-prosemirror` does, and gives a text node a mark per `type` it
+  names, the first of each: which marks of two text nodes are one is the
+  core's to say. Its `leavesOf` (the core's `contentfulLeaves`) counts each
+  node, a table's body and each distinct mark of a text node against the 32
+  levels. The
+  defaults read the blocks, the `hyperlink` and the marks of
+  `@contentful/rich-text-types`; the references to an entry, an asset or a
+  resource have none, so each renders through the app's entry alone, which
+  receives the node's `data`, and any other node type or mark is the app's
+  own too, a node with its `data` as its one prop, and resolves as in
+  `extension-portable-text`. Its `tests/specs/family.spec.ts` composes it
+  with `extension-html`, `extension-markdown`, `extension-slate`,
+  `extension-portable-text` and `extension-prosemirror` from their source,
+  so the suite needs their installs beside its own (`npm ci` in all five, as
+  its job of `tests.yml` runs).
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.
