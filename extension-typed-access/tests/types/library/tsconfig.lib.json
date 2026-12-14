@@ -1,5 +1,8 @@
 {
   // The library: emits its declarations into ./dist against the shipped ones.
+  // The package.json beside it makes it a package of its own, as a library
+  // is: inside this package's, TypeScript 7.0 at times names the core's
+  // types through this package, which does not export them.
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",
