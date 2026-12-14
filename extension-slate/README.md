@@ -286,6 +286,85 @@ See [typegen's README](https://github.com/sveltekit-i18n/typegen#documents) for 
 
 Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#sveltekit) wires, and `data.i18n`, `use()` and `get()` carry `T`. With `sveltekit-i18n`, import `defineI18n` from `sveltekit-i18n/kit` instead. The server renders the elements, and the browser hydrates them.
 
+## Strapi
+
+A [Blocks field](https://docs.strapi.io/cms/features/content-type-builder#rich-text-blocks) of Strapi 5 holds a document of this shape, in Strapi's vocabulary, which is the default: put the field into the translations as it arrives, one locale per loader run, and `<T>` renders it with no option but `onReport`.
+
+```ts
+const STRAPI = 'https://cms.example.com';
+
+export const i18n = new I18n({
+  ...config,
+  loaders: ['en', 'cs'].map((locale) => ({
+    locale,
+    namespace: 'about',
+    // a single type `about` with a Blocks field `body`
+    loader: async ({ locale }) => {
+      const response = await fetch(`${STRAPI}/api/about?locale=${locale}`);
+      if (!response.ok) return {};
+      const { data } = await response.json();
+
+      // `data` is null when the single type has no entry in the locale
+      return data ? { body: data.body } : {};
+    },
+  })),
+  extensions: [slate({ onReport: console.warn })],
+});
+```
+
+```svelte
+<i18n.T key="about.body" />
+```
+
+Every block and modifier that the types of Strapi's own renderer name renders by default, as the tables under [Vocabulary](#vocabulary) give them: `paragraph`, `heading` of `level` 1 to 6, `list` of `format` `ordered` or `unordered` and a `list` nested in one, `list-item`, `quote`, `code`, `image`, `link`, and the modifiers `bold`, `italic`, `underline`, `strikethrough` and `code`. None is reported, but for a `link` or an `image` whose `url` has a scheme that [Attributes and URLs](#attributes-and-urls) does not allow, such as `sms:` or `ftp:`: the element renders without its `href` or `src`, and `url-blocked` is reported. The fields Strapi 5's editor writes beside them, a `code` block's `language` and a nested `list`'s `indentLevel`, change nothing. Neither do a `link`'s `rel` and `target`, which the editor writes, empty unless an editor fills them: the default renders `href` alone and reports nothing, as Strapi's own renderer does. A mapping keeps them, leaving out the empty ones:
+
+```ts
+slate({
+  onReport: console.warn,
+  elements: {
+    link: (node) => ({
+      name: 'link',
+      props: { href: node.url, rel: node.rel || undefined, target: node.target || undefined },
+    }),
+  },
+});
+```
+
+The empty text leaf an `image` holds renders nothing.
+
+Two things Strapi leaves to the app:
+
+- **A relative image `url`.** An upload kept by Strapi's local provider has a `url` such as `/uploads/cat.jpg`, which the `<img>` resolves against the app's origin, not Strapi's.
+- **The responsive `formats`.** The default reads `url`, `alternativeText`, `width` and `height` of the node's `image` and nothing else.
+
+Both take a mapping that hands the component the whole `image`:
+
+```ts
+slate({
+  onReport: console.warn,
+  elements: { image: (node) => ({ name: 'image', props: { image: node.image } }) },
+  components: { image: StrapiImage },
+});
+```
+
+Where the default markup differs from what [`@strapi/blocks-react-renderer`](https://github.com/strapi/blocks-react-renderer) 1.0.2 renders of the same document:
+
+| Strapi's renderer | This extension |
+|-------------------|----------------|
+| A newline in text renders as `<br>`. | The text renders as it is: a newline is whitespace in a `<p>`, and a line break in a `<pre>`. |
+| A paragraph of one empty text leaf renders as `<br>`. | It renders as `<p></p>`. |
+| A `code` block renders its plain text as `<pre><code>…</code></pre>`, without modifiers or links. | It renders as `<pre>`, its leaves with their marks and its links as elsewhere. |
+| `strikethrough` renders as `<del>`. | It renders as `<s>`. |
+| A modifier applies when its field is truthy. | It applies only when its field is `true` (see [Marks](#marks)). |
+| A leaf of empty text with a modifier renders the modifier's element empty, such as `<strong></strong>`. | It renders nothing. |
+| A `heading` of a `level` outside 1 to 6 renders nothing, and so does a block of a type it has no component for, with a warning in the console. | Each renders its children without an element, and reports `node-unmapped`. |
+| A leaf's modifiers nest in the order of its fields, the first innermost. | They nest in the order of the map, `bold` outermost (see [Marks](#marks)). |
+| A link renders its `url` as `href`, as it is. | It renders `href` only when its scheme is allowed, and otherwise renders the `<a>` without it and reports `url-blocked` (see [Attributes and URLs](#attributes-and-urls)). |
+| An image renders `src`, and `alt` only when `alternativeText` is set. | It renders `src`, `alt` (empty when `alternativeText` is not set), `width` and `height`, and drops a `src` whose scheme is not allowed. |
+| Text renders as it is. | Each leaf is a message for the instance's parser (see [Text and the parser](#text-and-the-parser)), so a placeholder an editor types is the parser's syntax. |
+
+Strapi's `<del>` is an entry of the component map away, `components: { strikethrough: 'del' }`, and its `<pre><code>` a component of the app's own under `code-block`.
+
 ## Limits
 
 - **The document is data of the catalogue.** A loader delivers it as it delivers strings, so a document fetched from a CMS at request time is the loader's to fetch.
