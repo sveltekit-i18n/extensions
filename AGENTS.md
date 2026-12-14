@@ -64,10 +64,11 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   message, markdown's crafted ones at two sizes, so a step that grows faster
   than the message shows as a ratio, and one through a `T` of two formats
   that routes the message to the package's own by its key and by a
-  predicate; `extension-slate` and `extension-portable-text` time a server render per
-  kind of document, one through a `T` of two formats that takes the
-  document by its shape and by its key, and the first render of a document
-  at two sizes, each of a tree no render has read. Each package's
+  predicate; `extension-slate`, `extension-portable-text` and
+  `extension-prosemirror` time a server render per kind of document, one
+  through a `T` of two formats that takes the document by its shape and by
+  its key, and the first render of a document at two sizes, each of a tree
+  no render has read. Each package's
   heap rows run under `--expose-gc --max-opt=0` and are bounded — per call,
   per subscription, per render and per instance wrapped and dropped, after
   enough of them that a `WeakMap`'s table has grown to the size it is read
@@ -114,8 +115,8 @@ it so, and absent from `extension-typed-access`' output and its types, which
 read the core's own members — so a declaration never names a member the
 consumer's core lacks.
 `extension-html` and `extension-markdown` read the core's `Matcher` type,
-which base 3.5 adds, and take `^3.5.0`. `extension-slate` and
-`extension-portable-text` read a missing document through
+which base 3.5 adds, and take `^3.5.0`. `extension-slate`,
+`extension-portable-text` and `extension-prosemirror` read a missing document through
 `fallbackLocales(locale)` and type their detector by
 `Extension.DocumentsFactory`, both of base 3.5, the first core they run on.
 `npm install` inside a package is the whole setup.
@@ -165,7 +166,8 @@ workflow.
   instance (after the synchronous prefix of the config load).
 - An extension that replaces the instance must expose the original under an
   `instance` key as an escape hatch. One that augments it (`extension-html`,
-  `extension-markdown`, `extension-slate`, `extension-portable-text`)
+  `extension-markdown`, `extension-slate`, `extension-portable-text`,
+  `extension-prosemirror`)
   goes before one whose output is no instance (`extension-stores`), since that
   copies a fixed surface; after one whose output still is one
   (`extension-typed-access`), it augments that output.
@@ -173,8 +175,9 @@ workflow.
   way at runtime: `extension-typed-access` types every member of the core, so
   it forwards every member the instance has, own or inherited, never a list,
   and a member a core adds reaches it without a release.
-- `extension-html`, `extension-markdown`, `extension-slate` and
-  `extension-portable-text` are formats of one `T`. A `T`
+- `extension-html`, `extension-markdown`, `extension-slate`,
+  `extension-portable-text` and `extension-prosemirror` are formats of one
+  `T`. A `T`
   lists its formats under `Symbol.for('sveltekit-i18n.extension.T@1')`, a
   frozen list of `{ name, takes, render, options }` holding no instance, so
   any copy of any of them composes with it: a format replaces one of its
@@ -184,14 +187,15 @@ workflow.
   never evaluated; with more, a dispatcher derives the format per render,
   asking from the last applied to the first, and the first renders a message
   none takes. A format without `match` takes every message, so it throws
-  anywhere but first; `extension-slate` and `extension-portable-text` without
+  anywhere but first; `extension-slate`, `extension-portable-text` and
+  `extension-prosemirror` without
   `match` take the keys whose value is a document of their own shape, so
   they stand anywhere. What they render with lives in
   each package's `src/shared/`, byte for byte the same, which
   `tests/specs/shared.spec.ts` of `extension-markdown`, of
-  `extension-slate` and of `extension-portable-text` check against
-  `extension-html`'s; a change to one copy is made to all four in the same
-  commit. `<T>`'s props take the keys of the
+  `extension-slate`, of `extension-portable-text` and of
+  `extension-prosemirror` check against `extension-html`'s; a change to one
+  copy is made to all five in the same commit. `<T>`'s props take the keys of the
   instance's schema and, for the registered schema, the keys of
   `SvelteKitI18n.Register['documents']`, which the core does not read; a
   type test of that registration is a program of its own
@@ -233,17 +237,18 @@ workflow.
   or by the component map, is no element: `build` keeps it out of the open
   marks, so it ends no run of another, and, where a structure's marks merge,
   makes it once for the leaves next to each other that hold it.
-  `extension-slate` and
-  `extension-portable-text` each hold a
-  copy, byte for byte the same, which `tests/specs/structured.spec.ts` of
-  `extension-portable-text` checks against `extension-slate`'s; a change to
-  one copy is made to both in the same commit. It also holds the shape of
+  `extension-slate`, `extension-portable-text` and
+  `extension-prosemirror` each hold a copy, byte for byte the same, which
+  `tests/specs/structured.spec.ts` of `extension-portable-text` and of
+  `extension-prosemirror` check against `extension-slate`'s; a change to one
+  copy is made to all three in the same commit. It also holds the shape of
   each structured format (`shapes.ts`), so a format leaves another's
-  documents alone — Slate takes no value Portable Text's shape accepts —
+  documents alone — Slate takes no value Portable Text's shape accepts, and
+  a ProseMirror document is an object where the other two are lists —
   and a locale that holds, under a key, a document another structured format
   renders ends the search through the fallback locales, as a string does
-  (`isStructured`). A value of either shape beyond its bounds is no format's
-  document and ends nothing.
+  (`isStructured`). A value of any of these shapes beyond its bounds is no
+  format's document and ends nothing.
 - `extension-portable-text` renders a Portable Text document by that core: a
   list of objects with a string `_type`, at least one of them a `block`,
   the only member read for `children`: what another member holds is its own.
@@ -266,6 +271,26 @@ workflow.
   `extension-markdown` and `extension-slate` from their source, so the suite
   needs their installs beside its own (`npm ci` in all three, as its job of
   `tests.yml` runs).
+- `extension-prosemirror` renders a ProseMirror document, as Tiptap and
+  Storyblok store it, by that core: an object whose `type` is `doc`, its
+  nodes nested by their own `content` down to text nodes of a string `text`.
+  Its `read` turns each `content` into elements, wraps the rows of a table
+  in a body no document states, so the server markup is what a browser
+  parses and hydrates, and gives a text node each mark it names: it compares
+  no `attrs`, and the core merges the marks that render alike, so the
+  `attrs` no mapping reads (Storyblok's `uuid` and `custom` on a link)
+  decide nothing. Its `leavesOf` (the core's `proseMirrorLeaves`) counts
+  each node, a table's body and each mark a text node names against the 32
+  levels, one it names twice counted twice, and reads no `attrs` either.
+  The defaults read Tiptap's StarterKit, Link, Image, Subscript, Superscript
+  and Table, and the `snake_case` types Storyblok stores; a node type or a
+  mark outside them is the app's own, with its `attrs` but `children` as
+  props, and resolves as in `extension-portable-text`. The
+  marks of a node other than a text node are not rendered. Its
+  `tests/specs/family.spec.ts` composes it with `extension-html`,
+  `extension-markdown`, `extension-slate` and `extension-portable-text` from
+  their source, so the suite needs their installs beside its own (`npm ci` in
+  all four, as its job of `tests.yml` runs).
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.
