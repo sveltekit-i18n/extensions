@@ -12,6 +12,7 @@ on:
             - extension-html
             - extension-markdown
             - extension-slate
+            - extension-portable-text
             - extension-typed-access
         version:
           description: 'Version'
