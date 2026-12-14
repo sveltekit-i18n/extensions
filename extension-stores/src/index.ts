@@ -25,6 +25,7 @@ export interface Stores<I extends AnyI18n = AnyI18n> {
 export interface Output<I extends AnyI18n = AnyI18n> extends Stores<I> {
   loadTranslations: I['loadTranslations'];
   preload: Since<I, 'preload'>;
+  fallbackLocales: Since<I, 'fallbackLocales'>;
   loadNamespace: I['loadNamespace'];
   setLocale: I['setLocale'];
   setRoute: I['setRoute'];
@@ -72,6 +73,8 @@ const stores = <I extends AnyI18n>(i18n: I): Output<I> => {
     l: withGet(toStore(() => i18n.l), () => i18n.l),
     loadTranslations: i18n.loadTranslations,
     preload: i18n.preload,
+    // `undefined` on a core without it.
+    fallbackLocales: (i18n as AnyI18n & Partial<Pick<Output, 'fallbackLocales'>>).fallbackLocales,
     loadNamespace: i18n.loadNamespace,
     setLocale: i18n.setLocale,
     setRoute: i18n.setRoute,

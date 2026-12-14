@@ -24,6 +24,9 @@ const CONFIG: Config.T = {
   },
 };
 
+// The members a later core adds, which the output passes through when the core has them.
+const LATER = ['fallbackLocales'] as const;
+
 // The stores track the instance from the microtask after the extension ran.
 const tracking = () => new Promise<void>((done) => { queueMicrotask(done); });
 
@@ -515,6 +518,28 @@ describe('stores extension', () => {
     expect(calls).toBe(2);
   });
 
+  it('passes `fallbackLocales` through, detached, where the core has it', () => {
+    type Member = { fallbackLocales?: (locale?: string) => string[] };
+
+    const i18n = new I18n({ ...CONFIG, fallbackLocale: 'cs' });
+    const { fallbackLocales } = stores(i18n) as Member;
+    const member = (i18n as Member).fallbackLocales;
+
+    expect(fallbackLocales).toBe(member);
+    // `undefined` on both sides on a core without it.
+    expect(fallbackLocales?.('en')).toEqual(member && ['cs']);
+  });
+
+  it('passes the instance\'s own `fallbackLocales` through, on any core', () => {
+    const member = (locale?: string) => [`${locale}-fallback`];
+    const i18n = Object.assign(new I18n(CONFIG), { fallbackLocales: member });
+    const { fallbackLocales } = stores(i18n);
+
+    expectTypeOf(fallbackLocales).toEqualTypeOf<typeof i18n['fallbackLocales']>();
+    expect(fallbackLocales).toBe(member);
+    expect(fallbackLocales('en')).toEqual(['en-fallback']);
+  });
+
   it('hands a snapshot over through `hydrate`, so the client fetches nothing', async () => {
     const calls = { server: 0, client: 0 };
     const config = (side: keyof typeof calls): Config.T => ({
@@ -594,20 +619,26 @@ describe('stores extension', () => {
   it('mirrors the instance surface member for member', () => {
     // `instance` is this extension's escape hatch; any other divergence means
     // the surface drifted and must be reconciled.
+    // A member a later core adds is `undefined` on a core without it.
+    type Absent = Exclude<typeof LATER[number], keyof I18n>;
+
     expectTypeOf<Exclude<keyof I18n, keyof Output>>().toEqualTypeOf<never>();
-    expectTypeOf<Exclude<keyof Output, keyof I18n>>().toEqualTypeOf<'instance'>();
+    expectTypeOf<Exclude<keyof Output, keyof I18n | 'instance'>>().toEqualTypeOf<Absent>();
 
     const i18n = new I18n(CONFIG);
     const out = stores(i18n);
 
     // Each method is typed as the instance types it.
-    expectTypeOf<Omit<typeof out, keyof Stores | 'instance'>>().toEqualTypeOf<Omit<typeof i18n, keyof Stores>>();
+    expectTypeOf<Omit<Omit<typeof out, Absent>, keyof Stores | 'instance'>>().toEqualTypeOf<Omit<typeof i18n, keyof Stores>>();
+    expectTypeOf<Pick<typeof out, Absent>>().toEqualTypeOf<Record<Absent, undefined>>();
 
     const output: Record<string, unknown> = { ...out };
     const core = [...Object.keys(i18n), ...Object.getOwnPropertyNames(Object.getPrototypeOf(i18n))]
       .filter((key) => key !== 'constructor');
+    const absent = LATER.filter((key) => !core.includes(key));
 
-    expect(Object.keys(output).sort()).toEqual([...new Set([...core, 'instance'])].sort());
+    expect(Object.keys(output).sort()).toEqual([...new Set([...core, ...absent, 'instance'])].sort());
+    for (const key of absent) expect(output[key]).toBeUndefined();
 
     // A property becomes a store of it; a method is the instance's own.
     for (const key of core) {

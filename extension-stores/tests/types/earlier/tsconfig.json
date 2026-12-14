@@ -1,6 +1,7 @@
 {
   // A program of its own: it compiles the shipped declarations against the
-  // core `sveltekit-i18n` 3.3.0 pins, which has no `preload()`.
+  // core `sveltekit-i18n` 3.3.0 pins, which has neither `preload()`
+  // nor `fallbackLocales()`.
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",

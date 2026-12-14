@@ -70,7 +70,7 @@ In the browser the stores follow the instance from the microtask after the exten
 
 ### Methods
 
-`loadTranslations`, `preload`, `loadNamespace`, `setLocale`, `setRoute`, `loadConfig`, `addTranslations`, `invalidate`, `snapshot`, `hydrate` and `destroy` are passed through from the instance, pre-bound — safe to destructure. See the [base docs](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md) for what each does. [`preload()`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#preloadlocale-route) comes with base 3.3, which `sveltekit-i18n` carries from 3.4.0: on an earlier core, `preload` is `undefined`, and typed so.
+`loadTranslations`, `preload`, `fallbackLocales`, `loadNamespace`, `setLocale`, `setRoute`, `loadConfig`, `addTranslations`, `invalidate`, `snapshot`, `hydrate` and `destroy` are passed through from the instance, pre-bound — safe to destructure. See the [base docs](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md) for what each does. [`preload()`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#preloadlocale-route) comes with base 3.3, which `sveltekit-i18n` carries from 3.4.0: on an earlier core, `preload` is `undefined`, and typed so. [`fallbackLocales()`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#fallbacklocaleslocale) comes with base 3.5, and is `undefined` on an earlier core, typed so as well. It is a function, not a store, so a call follows the locale and the config only inside what Svelte tracks in runes mode: a `$derived`, an `$effect`, or the template of a component in runes mode.
 
 ### Server-rendered apps
 
