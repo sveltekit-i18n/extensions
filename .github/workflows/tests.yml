@@ -13,459 +13,86 @@ on:
         type: string
         required: false
   pull_request:
-    types: [opened,reopened,synchronize]
+    types: [opened,reopened,synchronize,ready_for_review]
   push:
     branches:
       - master
 
+# The legs are the family's matrix, described once in base's `matrix.yml`,
+# run per package. TypeScript 7 ships no compiler API, which the build,
+# ESLint, svelte-check and the programs the specs compile in process use, so
+# its leg runs only what runs the `tsc` binary: the specs that do, and
+# extension-stores' typecheck, which no compiler API types reach. The
+# structured formats compose with the formats beside them from their source,
+# which resolves their dependencies from their own installs, so their suite
+# installs those first, on the TypeScript leg too.
 jobs:
   extension-stores:
     if: ${{ !inputs.package || inputs.package == 'extension-stores' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The maintained LTS lines; engines declares >=22.
-        node-version: [22, 24, 26]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-          - os: macOS-latest
-            node-version: 26
-    defaults:
-      run:
-        working-directory: extension-stores
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-stores
+      test: npm run test
+      typescript-6: npm run test
+      typescript-7: npm run typecheck && npx vitest run tests/specs/programs.spec.ts
 
   extension-html:
     if: ${{ !inputs.package || inputs.package == 'extension-html' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The maintained LTS lines; engines declares >=22.
-        node-version: [22, 24, 26]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-          - os: macOS-latest
-            node-version: 26
-    defaults:
-      run:
-        working-directory: extension-html
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-html
+      test: npm run test
+      typescript-6: npm run test
 
   extension-markdown:
     if: ${{ !inputs.package || inputs.package == 'extension-markdown' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The maintained LTS lines; engines declares >=22.
-        node-version: [22, 24, 26]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-          - os: macOS-latest
-            node-version: 26
-    defaults:
-      run:
-        working-directory: extension-markdown
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-markdown
+      test: npm run test
+      typescript-6: npm run test
 
   extension-slate:
     if: ${{ !inputs.package || inputs.package == 'extension-slate' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The two maintained LTS lines; engines declares >=22.
-        node-version: [22, 24]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-    defaults:
-      run:
-        working-directory: extension-slate
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # The suite composes this format with the two beside it, from their
-      # source, which resolves their dependencies from their own installs.
-      - name: Install extension-html
-        run: npm ci
-        working-directory: extension-html
-
-      - name: Install extension-markdown
-        run: npm ci
-        working-directory: extension-markdown
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-slate
+      setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown
+      test: npm run test
+      typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm run test
 
   extension-portable-text:
     if: ${{ !inputs.package || inputs.package == 'extension-portable-text' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The two maintained LTS lines; engines declares >=22.
-        node-version: [22, 24]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-    defaults:
-      run:
-        working-directory: extension-portable-text
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # The suite composes this format with the three beside it, from their
-      # source, which resolves their dependencies from their own installs.
-      - name: Install extension-html
-        run: npm ci
-        working-directory: extension-html
-
-      - name: Install extension-markdown
-        run: npm ci
-        working-directory: extension-markdown
-
-      - name: Install extension-slate
-        run: npm ci
-        working-directory: extension-slate
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-portable-text
+      setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate
+      test: npm run test
+      typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm run test
 
   extension-prosemirror:
     if: ${{ !inputs.package || inputs.package == 'extension-prosemirror' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The two maintained LTS lines; engines declares >=22.
-        node-version: [22, 24]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-    defaults:
-      run:
-        working-directory: extension-prosemirror
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # The suite composes this format with the four beside it, from their
-      # source, which resolves their dependencies from their own installs.
-      - name: Install extension-html
-        run: npm ci
-        working-directory: extension-html
-
-      - name: Install extension-markdown
-        run: npm ci
-        working-directory: extension-markdown
-
-      - name: Install extension-slate
-        run: npm ci
-        working-directory: extension-slate
-
-      - name: Install extension-portable-text
-        run: npm ci
-        working-directory: extension-portable-text
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-prosemirror
+      setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text
+      test: npm run test
+      typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm run test
 
   extension-contentful:
     if: ${{ !inputs.package || inputs.package == 'extension-contentful' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The two maintained LTS lines; engines declares >=22.
-        node-version: [22, 24]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-    defaults:
-      run:
-        working-directory: extension-contentful
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # The suite composes this format with the five beside it, from their
-      # source, which resolves their dependencies from their own installs.
-      - name: Install extension-html
-        run: npm ci
-        working-directory: extension-html
-
-      - name: Install extension-markdown
-        run: npm ci
-        working-directory: extension-markdown
-
-      - name: Install extension-slate
-        run: npm ci
-        working-directory: extension-slate
-
-      - name: Install extension-portable-text
-        run: npm ci
-        working-directory: extension-portable-text
-
-      - name: Install extension-prosemirror
-        run: npm ci
-        working-directory: extension-prosemirror
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-contentful
+      setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror
+      test: npm run test
+      typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror && npm run test
 
   extension-typed-access:
     if: ${{ !inputs.package || inputs.package == 'extension-typed-access' }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      # A cancelled leg, as a busy macOS runner pool leaves one, must not
-      # cancel the rest.
-      fail-fast: false
-      matrix:
-        # The maintained LTS lines; engines declares >=22.
-        node-version: [22, 24, 26]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-        # macOS guards the platform, so one Node line covers it: the
-        # organization runs few macOS jobs at once.
-        exclude:
-          - os: macOS-latest
-            node-version: 22
-          - os: macOS-latest
-            node-version: 26
-    defaults:
-      run:
-        working-directory: extension-typed-access
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm run test
-        env:
-          tests: true
-
-  Lint:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        package: ${{ inputs.package && fromJSON(format('["{0}"]', inputs.package)) || fromJSON('["extension-stores", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text", "extension-prosemirror", "extension-contentful", "extension-typed-access"]') }}
-    defaults:
-      run:
-        working-directory: ${{ matrix.package }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # Without `--fix`, which `npm run lint` passes: a finding fails the job.
-      - name: Lint
-        run: npx eslint .
-
-  # The TypeScript an app compiles the shipped declarations with: 6 and the
-  # current 7, while the lockfile holds what the tools need. TypeScript 7
-  # ships no compiler API, which the build, ESLint, svelte-check and the
-  # programs the specs compile in process use, so its leg builds first and
-  # then runs only what runs the `tsc` binary: the specs that do, and
-  # extension-stores' typecheck, which no compiler API types reach.
-  # extension-html and extension-markdown have neither.
-  TypeScript:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [extension-stores, extension-html, extension-markdown, extension-typed-access]
-        typescript: [6, 7]
-        exclude:
-          - package: extension-html
-            typescript: 7
-          - package: extension-markdown
-            typescript: 7
-    defaults:
-      run:
-        working-directory: ${{ matrix.package }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Build
-        if: matrix.typescript == 7
-        run: npm run build
-
-      - name: Install TypeScript ${{ matrix.typescript }}
-        run: npm install --no-save typescript@^${{ matrix.typescript }}
-
-      - name: Test
-        if: matrix.typescript == 6
-        run: npm run test
-        env:
-          tests: true
-
-      - name: Typecheck
-        if: matrix.typescript == 7 && matrix.package == 'extension-stores'
-        run: npm run typecheck
-
-      - name: Compile the type programs
-        if: matrix.typescript == 7
-        run: npx vitest run tests/specs/programs.spec.ts
-        env:
-          tests: true
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    with:
+      working-directory: extension-typed-access
+      test: npm run test
+      typescript-6: npm run test
+      typescript-7: npx vitest run tests/specs/programs.spec.ts
