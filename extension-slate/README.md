@@ -376,7 +376,7 @@ Strapi's `<del>` is an entry of the component map away, `components: { strikethr
 
 ## Size
 
-About 17 kB minified, 7 kB gzipped, with what it shares with the other formats included, and no dependency.
+About 18 kB minified, 7 kB gzipped, with what it shares with the other formats included, and no dependency.
 
 ## Documentation
 

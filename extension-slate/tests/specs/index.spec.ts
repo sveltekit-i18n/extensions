@@ -317,14 +317,18 @@ describe('the fallback locale', () => {
     const strong = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })) }] }] };
     // The depth counts each mark a text node names: what its marks render as is the mappings' to say.
     const doubled = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, () => ({ type: 'bold' })) }] }] };
-    const keys = ['marked', 'rising', 'nested', 'quoted', 'strong', 'doubled'];
+    const cited = (levels: number): unknown => (levels === 0
+      ? { nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'deep', marks: [], data: {} }] }
+      : { nodeType: 'blockquote', data: {}, content: [cited(levels - 1)] });
+    const bold = { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })), data: {} }] }] };
+    const keys = ['marked', 'rising', 'nested', 'quoted', 'strong', 'doubled', 'cited', 'bold'];
     const reports: Report[] = [];
     const i18n = new I18n({
       ...CONFIG,
       fallbackLocale: 'en',
       translations: {
         en: Object.fromEntries(keys.map((key) => [key, [paragraph(text('English'))]])),
-        cs: { marked, rising, nested: [nested(33)], quoted: { type: 'doc', content: [quoted(32)] }, strong, doubled },
+        cs: { marked, rising, nested: [nested(33)], quoted: { type: 'doc', content: [quoted(32)] }, strong, doubled, cited: { nodeType: 'document', data: {}, content: [cited(32)] }, bold },
       },
       extensions: [slate({ onReport: (report) => reports.push(report) })],
     });
@@ -370,6 +374,26 @@ describe('the fallback locale', () => {
     expect(shown(i18n, { key: 'holed', locale: 'cs' })).toBe('holed');
     expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
     expect(shown(i18n, { key: 'vast', locale: 'cs' })).toBe('vast');
+  });
+
+  it('ends the search at a locale that holds a Contentful document under the key', () => {
+    const i18n = new I18n({
+      ...CONFIG,
+      fallbackLocale: 'en',
+      translations: {
+        en: { k: [paragraph(text('English'))], empty: [paragraph(text('English'))], none: [paragraph(text('English'))] },
+        cs: {
+          k: { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'Contentful', marks: [], data: {} }] }] },
+          empty: { nodeType: 'document', data: {} },
+          none: { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', marks: [], data: {} }] }] },
+        },
+      },
+      extensions: [slate({ onReport: null })],
+    });
+
+    expect(shown(i18n, { key: 'k', locale: 'cs' })).toBe('k');
+    expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
+    expect(shown(i18n, { key: 'none', locale: 'cs' })).toBe('<p>English</p>');
   });
 
   it('reads nothing of another locale without one', () => {

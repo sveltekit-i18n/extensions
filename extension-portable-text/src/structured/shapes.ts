@@ -202,18 +202,15 @@ export const contentOf = (node: Node): readonly unknown[] | null | undefined => 
 };
 
 /**
- * Whether a value has the shape of a ProseMirror document, as Tiptap and
- * Storyblok store it: an object of the `type` `doc` whose `content`, when it
- * has one, is a list of nodes, each an object with a string `type` and a list
- * of `content` or none, down to the nodes of the `type` `text`, which hold a
- * string `text`. Each object is met once, and the walk has a stack of its
- * own, since a catalogue is consumer data.
+ * Whether the nodes under `root` are nested by their own `content`, each an
+ * object with a string `type` field and a list of `content` or none, down to
+ * the nodes of the type `text`, which hold a string `text` field. Each object
+ * is met once, and the walk has a stack of its own, since a catalogue is
+ * consumer data.
  */
-export const isProseMirror = (value: unknown): boolean => {
-  if (!isNode(value) || field(value, 'type') !== 'doc') return false;
-
-  const met = new Set<Node>([value]);
-  const stack: (readonly unknown[] | null | undefined)[] = [contentOf(value)];
+const isNested = (root: Node, type: string, text: string): boolean => {
+  const met = new Set<Node>([root]);
+  const stack: (readonly unknown[] | null | undefined)[] = [contentOf(root)];
 
   while (stack.length > 0) {
     const content = stack.pop();
@@ -225,9 +222,9 @@ export const isProseMirror = (value: unknown): boolean => {
 
       met.add(node);
 
-      const type = field(node, 'type');
+      const named = field(node, type);
 
-      if (typeof type !== 'string' || (type === 'text' && typeof field(node, 'text') !== 'string')) return false;
+      if (typeof named !== 'string' || (named === 'text' && typeof field(node, text) !== 'string')) return false;
 
       stack.push(contentOf(node));
     }
@@ -235,6 +232,26 @@ export const isProseMirror = (value: unknown): boolean => {
 
   return true;
 };
+
+/**
+ * Whether a value has the shape of a ProseMirror document, as Tiptap and
+ * Storyblok store it: an object of the `type` `doc` whose `content`, when it
+ * has one, is a list of nodes, each an object with a string `type` and a list
+ * of `content` or none, down to the nodes of the `type` `text`, which hold a
+ * string `text`.
+ */
+export const isProseMirror = (value: unknown): boolean => isNode(value) && field(value, 'type') === 'doc' && isNested(value, 'type', 'text');
+
+/**
+ * Whether a value has the shape of a Contentful rich text document: an object
+ * of the `nodeType` `document` whose `content`, when it has one, is a list of
+ * nodes, each an object with a string `nodeType` and a list of `content` or
+ * none, down to the nodes of the `nodeType` `text`, which hold a string
+ * `value`. A value of ProseMirror's shape is none, so no value is a document
+ * of both.
+ */
+export const isContentful = (value: unknown): boolean => isNode(value) && field(value, 'nodeType') === 'document'
+  && !isProseMirror(value) && isNested(value, 'nodeType', 'value');
 
 export const isText = (node: Node) => field(node, 'type') === 'text';
 
@@ -251,14 +268,12 @@ export const proseMirrorMarks = (node: Node): Node[] => {
 };
 
 /**
- * The paths of the text of a ProseMirror document, relative to it and joined
- * by dots, or `null` for a value that has no such shape or renders more than
- * 32 elements deep: each node, the body the rows of a table render inside and
- * each mark a text names are a level each.
+ * The paths of the text under `root`, a document `isNested` took, relative to
+ * it and joined by dots, or `null` for one that renders more than 32 elements
+ * deep: each node, the body the rows of a table render inside and each mark
+ * of a text, as `count` gives them, are a level each.
  */
-export const proseMirrorLeaves = (value: unknown): string[] | null => {
-  if (!isProseMirror(value)) return null;
-
+const nestedTexts = (root: Node, type: string, text: string, count: (node: Node) => number): string[] | null => {
   const leaves: string[] = [];
   const stack: [Node, string, number][] = [];
   const push = (node: Node, path: string, depth: number) => {
@@ -267,19 +282,20 @@ export const proseMirrorLeaves = (value: unknown): string[] | null => {
     for (let index = content.length - 1; index >= 0; index -= 1) stack.push([content[index], `${path}content.${index}`, depth]);
   };
 
-  push(value as Node, '', 1);
+  push(root, '', 1);
 
   for (let entry = stack.pop(); entry; entry = stack.pop()) {
     const [node, path, depth] = entry;
+    const named = field(node, type);
 
-    if (isText(node)) {
-      if (depth - 1 + proseMirrorMarks(node).length > MAX_DEPTH) return null;
+    if (named === 'text') {
+      if (depth - 1 + count(node) > MAX_DEPTH) return null;
 
-      leaves.push(`${path}.text`);
+      leaves.push(`${path}.${text}`);
     } else {
       if (depth > MAX_DEPTH) return null;
 
-      push(node, `${path}.`, field(node, 'type') === 'table' ? depth + 2 : depth + 1);
+      push(node, `${path}.`, named === 'table' ? depth + 2 : depth + 1);
     }
   }
 
@@ -287,11 +303,45 @@ export const proseMirrorLeaves = (value: unknown): string[] | null => {
 };
 
 /**
- * Whether a value is a document a structured format renders: one of Portable
- * Text's or ProseMirror's shape by that format's bounds, any other by those
- * of a document nested by `children`. A value of any of these shapes beyond
- * its bounds is a document of no format.
+ * The paths of the text of a ProseMirror document, relative to it and joined
+ * by dots, or `null` for a value that has no such shape or renders more than
+ * 32 elements deep.
  */
-export const isStructured = (value: unknown) => (isPortableText(value)
-  ? portableLeaves(value)
-  : isProseMirror(value) ? proseMirrorLeaves(value) : nestedLeaves(value)) !== null;
+export const proseMirrorLeaves = (value: unknown): string[] | null => (isProseMirror(value) ? nestedTexts(value as Node, 'type', 'text', (node) => proseMirrorMarks(node).length) : null);
+
+/** The marks of a Contentful text node that have a string `type`, the first of each type: a mark named twice is one mark. */
+export const contentfulMarks = (node: Node): Node[] => {
+  const marks = field(node, 'marks');
+  const types = new Map<string, Node>();
+
+  for (const mark of Array.isArray(marks) ? marks as unknown[] : []) {
+    const type = isNode(mark) ? field(mark, 'type') : undefined;
+
+    if (typeof type === 'string' && !types.has(type)) types.set(type, mark as Node);
+  }
+
+  return [...types.values()];
+};
+
+/**
+ * The paths of the text of a Contentful rich text document, relative to it
+ * and joined by dots, or `null` for a value that has no such shape or renders
+ * more than 32 elements deep.
+ */
+export const contentfulLeaves = (value: unknown): string[] | null => (isContentful(value)
+  ? nestedTexts(value as Node, 'nodeType', 'value', (node) => contentfulMarks(node).length)
+  : null);
+
+/**
+ * Whether a value is a document a structured format renders: one of Portable
+ * Text's, ProseMirror's or Contentful's shape by that format's bounds, any
+ * other by those of a document nested by `children`. A value of any of these
+ * shapes beyond its bounds is a document of no format.
+ */
+export const isStructured = (value: unknown) => {
+  if (isPortableText(value)) return portableLeaves(value) !== null;
+  if (isProseMirror(value)) return proseMirrorLeaves(value) !== null;
+  if (isContentful(value)) return contentfulLeaves(value) !== null;
+
+  return nestedLeaves(value) !== null;
+};

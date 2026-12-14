@@ -314,10 +314,14 @@ describe('the fallback locale', () => {
     const strong = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })) }] }] };
     // The depth counts each mark a text node names: what its marks render as is the mappings' to say.
     const doubled = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, () => ({ type: 'bold' })) }] }] };
-    const keys = ['marked', 'rising', 'nested', 'quoted', 'strong', 'doubled'];
+    const cited = (levels: number): unknown => (levels === 0
+      ? { nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'deep', marks: [], data: {} }] }
+      : { nodeType: 'blockquote', data: {}, content: [cited(levels - 1)] });
+    const bold = { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })), data: {} }] }] };
+    const keys = ['marked', 'rising', 'nested', 'quoted', 'strong', 'doubled', 'cited', 'bold'];
     const { i18n, reports } = fallback(
       Object.fromEntries(keys.map((key) => [key, [block(span('English'))]])),
-      { marked, rising, nested: [nested(33)], quoted: { type: 'doc', content: [quoted(32)] }, strong, doubled },
+      { marked, rising, nested: [nested(33)], quoted: { type: 'doc', content: [quoted(32)] }, strong, doubled, cited: { nodeType: 'document', data: {}, content: [cited(32)] }, bold },
     );
 
     keys.forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe('<p>English</p>'));
@@ -356,6 +360,22 @@ describe('the fallback locale', () => {
     });
 
     keys.forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe(key));
+  });
+
+  it('ends the search at a locale that holds a Contentful document under the key', () => {
+    const { i18n, reports } = fallback(
+      { k: [block(span('English'))], empty: [block(span('English'))], none: [block(span('English'))] },
+      {
+        k: { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'Contentful', marks: [], data: {} }] }] },
+        empty: { nodeType: 'document', data: {} },
+        none: { nodeType: 'document', data: {}, content: 'none' },
+      },
+    );
+
+    expect(shown(i18n, { key: 'k', locale: 'cs' })).toBe('k');
+    expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
+    expect(shown(i18n, { key: 'none', locale: 'cs' })).toBe('<p>English</p>');
+    expect(reports).toEqual([]);
   });
 
   it('reads nothing of another locale without one', () => {

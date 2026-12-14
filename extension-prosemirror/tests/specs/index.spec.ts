@@ -216,12 +216,24 @@ describe('<T>', () => {
     expect(once(doc(p({ type: 'text', text: 'bare' })))).toEqual({ html: '<p>bare</p>', reports: [] });
   });
 
-  it('leaves a Slate or a Portable Text document to that format', () => {
+  it('leaves a Slate, a Portable Text or a Contentful document to that format', () => {
     const slate = [{ type: 'paragraph', children: [{ type: 'text', text: 'a' }] }];
     const portable = [{ _type: 'block', children: [{ _type: 'span', text: 'a' }] }];
+    const contentful = { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'a', marks: [], data: {} }] }] };
 
     expect(once(slate)).toEqual({ html: 'k', reports: [] });
     expect(once(portable)).toEqual({ html: 'k', reports: [] });
+    expect(once(contentful)).toEqual({ html: 'k', reports: [] });
+  });
+
+  it('takes a value of both its own shape and Contentful\'s for its own', () => {
+    const both = {
+      type: 'doc',
+      nodeType: 'document',
+      content: [{ type: 'paragraph', nodeType: 'paragraph', content: [{ type: 'text', nodeType: 'text', text: 'ProseMirror', value: 'Contentful' }] }],
+    };
+
+    expect(once(both)).toEqual({ html: '<p>ProseMirror</p>', reports: [] });
   });
 
   it('takes no value that holds one node twice for a document, by the default `match` either', () => {
@@ -289,19 +301,23 @@ describe('the fallback locale', () => {
     expect(reports).toEqual([]);
   });
 
-  it('ends the search at a locale that holds a Slate or a Portable Text document under the key', () => {
+  it('ends the search at a locale that holds a Slate, a Portable Text or a Contentful document under the key', () => {
     const english = doc(p(text('English')));
     const { i18n, reports } = fallback(
-      { slate: english, portable: english, none: english },
+      { slate: english, portable: english, contentful: english, empty: english, none: english },
       {
         slate: [{ type: 'paragraph', children: [{ type: 'text', text: 'Slate' }] }],
         portable: [{ _type: 'block', children: [{ _type: 'span', text: 'Portable Text' }] }],
+        contentful: { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'Contentful', marks: [], data: {} }] }] },
+        empty: { nodeType: 'document', data: {} },
         none: { type: 'doc', content: 'none' },
       },
     );
 
     expect(shown(i18n, { key: 'slate', locale: 'cs' })).toBe('slate');
     expect(shown(i18n, { key: 'portable', locale: 'cs' })).toBe('portable');
+    expect(shown(i18n, { key: 'contentful', locale: 'cs' })).toBe('contentful');
+    expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
     expect(shown(i18n, { key: 'none', locale: 'cs' })).toBe('<p>English</p>');
     expect(shown(i18n, { key: 'slate', locale: 'en' })).toBe('<p>English</p>');
     expect(reports).toEqual([]);
@@ -314,10 +330,14 @@ describe('the fallback locale', () => {
     const marked = [{ _type: 'block', children: [span(33)] }];
     const rising = Array.from({ length: 20 }, (_, index) => ({ _type: 'block', children: [span(0)], listItem: 'bullet', level: index + 1 }));
     const nested = (levels: number): unknown => (levels === 0 ? { text: 'deep' } : { type: 'quote', children: [nested(levels - 1)] });
-    const keys = ['quoted', 'strong', 'marked', 'rising', 'nested'];
+    const cited = (levels: number): unknown => (levels === 0
+      ? { nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'deep', marks: [], data: {} }] }
+      : { nodeType: 'blockquote', data: {}, content: [cited(levels - 1)] });
+    const bold = { nodeType: 'document', data: {}, content: [{ nodeType: 'paragraph', data: {}, content: [{ nodeType: 'text', value: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })), data: {} }] }] };
+    const keys = ['quoted', 'strong', 'marked', 'rising', 'nested', 'cited', 'bold'];
     const { i18n, reports } = fallback(
       Object.fromEntries(keys.map((key) => [key, doc(p(text('English')))])),
-      { quoted: doc(quoted(32)), strong, marked, rising, nested: [nested(33)] },
+      { quoted: doc(quoted(32)), strong, marked, rising, nested: [nested(33)], cited: { nodeType: 'document', data: {}, content: [cited(32)] }, bold },
     );
 
     keys.forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe('<p>English</p>'));
