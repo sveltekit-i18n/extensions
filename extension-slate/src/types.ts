@@ -1,10 +1,10 @@
 import type { Extension, I18n } from '@sveltekit-i18n/base';
 
-import type { Node } from './document.js';
 import type { Entry, Match, Prior, Props as PropsOf, WithT as WithTOf } from './shared/types.js';
+import type { Mapping, Report } from './structured/types.js';
 
 export type { Entry, Match } from './shared/types.js';
-export type { Node } from './document.js';
+export type { DocumentsOptions, Mapping, Node, Part, Report } from './structured/types.js';
 
 type AnyI18n = I18n<any, any, any, any>;
 
@@ -52,16 +52,6 @@ export type Components = {
   code?: Entry | undefined;
 };
 
-/** What an element renders as: its name in the component map, and the props read off its fields. */
-export type Part = { name: string; props?: Record<string, unknown> };
-
-/**
- * How an element type is read: the name it renders under, or a function of
- * the node that gives the name, or a `Part` with the props picked off the
- * node's fields, or `null` to render its children alone. It must be pure.
- */
-export type Mapping = string | ((node: Node) => Part | string | null);
-
 /** Mappings by the `type` of an element; `null` renders the children of that type alone. */
 export type Elements = { [type: string]: Mapping | null | undefined };
 
@@ -71,18 +61,6 @@ export type Elements = { [type: string]: Mapping | null | undefined };
  * order of the map, the first outermost.
  */
 export type Marks = { [field: string]: string | null | undefined };
-
-export type Report = {
-  code: 'node-unmapped' | 'attribute-dropped' | 'url-blocked' | 'nesting-invalid' | 'text-raw' | 'document-missing';
-  key: string;
-  /** The locale the document was read in, or the one asked for when there is none. */
-  locale: string;
-  /** The element's `type`, or the name it or a mark renders under. */
-  node?: string;
-  /** The prop dropped, for `attribute-dropped` and `url-blocked`. */
-  attribute?: string;
-  message: string;
-};
 
 export type Options = {
   /** Where the reports go; `null` discards them. */
