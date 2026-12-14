@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   // Build outputs, and a type program of its own; node_modules is ignored by default.
-  { ignores: ['**/dist/', '**/.svelte-kit/', 'tests/types/documents/'] },
+  { ignores: ['**/dist/', '**/.svelte-kit/', 'tests/types/documents/', 'tests/types/shipped/'] },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
