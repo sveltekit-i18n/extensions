@@ -22,7 +22,8 @@
   "scripts": {
     "dev": "svelte-package -i src -o dist -w",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "pretest": "npm run build && npm run typecheck",
+    "typecheck:shipped": "tsc -p tests/types/shipped",
+    "pretest": "npm run build && npm run typecheck && npm run typecheck:shipped",
     "test": "vitest run",
     "bench": "node ../bench/run.mjs",
     "build": "svelte-package -i src -o dist",

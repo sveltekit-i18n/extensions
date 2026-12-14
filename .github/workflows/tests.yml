@@ -22,7 +22,9 @@ on:
 # run per package. TypeScript 7 ships no compiler API, which the build,
 # ESLint, svelte-check and the programs the specs compile in process use, so
 # its leg runs only what runs the `tsc` binary: the specs that do, and
-# extension-stores' typecheck, which no compiler API types reach. The
+# extension-stores' typecheck, which no compiler API types reach, and every
+# package's shipped declarations, compiled by the package's name
+# (`typecheck:shipped`). The
 # structured formats compose with the formats beside them from their source,
 # which resolves their dependencies from their own installs, so their suite
 # installs those first, on the TypeScript leg too.
@@ -34,7 +36,7 @@ jobs:
       working-directory: extension-stores
       test: npm run test
       typescript-6: npm run test
-      typescript-7: npm run typecheck && npx vitest run tests/specs/programs.spec.ts
+      typescript-7: npm run typecheck && npm run typecheck:shipped && npx vitest run tests/specs/programs.spec.ts
 
   extension-html:
     if: ${{ !inputs.package || inputs.package == 'extension-html' }}
@@ -43,6 +45,7 @@ jobs:
       working-directory: extension-html
       test: npm run test
       typescript-6: npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-markdown:
     if: ${{ !inputs.package || inputs.package == 'extension-markdown' }}
@@ -51,6 +54,7 @@ jobs:
       working-directory: extension-markdown
       test: npm run test
       typescript-6: npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-slate:
     if: ${{ !inputs.package || inputs.package == 'extension-slate' }}
@@ -60,6 +64,7 @@ jobs:
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown
       test: npm run test
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-portable-text:
     if: ${{ !inputs.package || inputs.package == 'extension-portable-text' }}
@@ -69,6 +74,7 @@ jobs:
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate
       test: npm run test
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-prosemirror:
     if: ${{ !inputs.package || inputs.package == 'extension-prosemirror' }}
@@ -78,6 +84,7 @@ jobs:
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text
       test: npm run test
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-contentful:
     if: ${{ !inputs.package || inputs.package == 'extension-contentful' }}
@@ -87,6 +94,7 @@ jobs:
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror
       test: npm run test
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror && npm run test
+      typescript-7: npm run typecheck:shipped
 
   extension-typed-access:
     if: ${{ !inputs.package || inputs.package == 'extension-typed-access' }}
@@ -95,4 +103,4 @@ jobs:
       working-directory: extension-typed-access
       test: npm run test
       typescript-6: npm run test
-      typescript-7: npx vitest run tests/specs/programs.spec.ts
+      typescript-7: npm run typecheck:shipped && npx vitest run tests/specs/programs.spec.ts

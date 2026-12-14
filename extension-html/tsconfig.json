@@ -22,6 +22,8 @@
     "./*.js",
     "./*.ts"
   ],
-  // A program of its own: a registration would type every instance here.
-  "exclude": ["./tests/types/documents"]
+  // Programs of their own: `documents` registers a schema, which would type
+  // every instance here; `shipped` reads the build by the package's name, as
+  // an app does.
+  "exclude": ["./tests/types/documents", "./tests/types/shipped"]
 }
