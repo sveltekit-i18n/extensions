@@ -135,6 +135,30 @@ export const i18n = new I18n({
 
 It composes as `extension-slate` does, and beside it too: each of the two takes the documents of its own shape. It also exports `documentsFactory`, the detector [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/typegen) types those keys by. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text#readme) for the vocabulary, the component map and the limits.
 
+### [@sveltekit-i18n/extension-prosemirror](https://github.com/sveltekit-i18n/extensions/tree/master/extension-prosemirror)
+
+Adds a `T` component that renders the [ProseMirror](https://prosemirror.net) documents a catalogue holds — the JSON Tiptap returns and the rich text Storyblok delivers — as elements and Svelte components: each text node goes through the parser, adjacent text that shares a mark renders inside one element, the node types and marks outside Tiptap's defaults map to the app's own components, and URLs are gated by scheme, no `{@html}`.
+
+```sh
+npm i @sveltekit-i18n/base @sveltekit-i18n/extension-prosemirror
+```
+
+```ts
+import I18n from '@sveltekit-i18n/base';
+import prosemirror from '@sveltekit-i18n/extension-prosemirror';
+
+export const i18n = new I18n({
+  ...config,
+  extensions: [prosemirror({ onReport: console.warn })],
+});
+```
+
+```svelte
+<i18n.T key="article" params={{ name }} />
+```
+
+It composes as `extension-slate` does, and beside it and `extension-portable-text` too: each takes the documents of its own shape. It also exports `documentsFactory`, the detector [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/typegen) types those keys by. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-prosemirror#readme) for the vocabulary, the component map and the limits.
+
 ### [@sveltekit-i18n/extension-typed-access](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access)
 
 Adds typed member access, `t.cart.summary.itemCount({ count: 3 })`, beside `t('cart.summary.itemCount', { count: 3 })`: the tree is typed from the app's schema and every call goes through the instance's own `t`.
@@ -159,7 +183,7 @@ It composes with `extension-stores` placed after it (`extensions: [typedAccess, 
 
 ## Combining Extensions
 
-`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` goes beside `extension-html` there, `[typedAccess, html(…), markdown({ …, match: [/^docs\./] }), stores]`: `T` then asks the format applied last first whether it takes a message — by its key, exactly or by a `RegExp`, or by a predicate of the key and the message — and the format applied first renders every message no other one takes. `extension-slate` and `extension-portable-text` go anywhere among them, `[typedAccess, html(…), slate(…), portableText(…), stores]`: without `match` each takes the keys whose value is a document of its own shape, and no other.
+`extension-stores` goes last, since its output is no instance and the others need one: `extensions: [typedAccess, html(…), stores]` hands out `$t` with the tree, `$t.home.title()`, and the `T` component at `instance.T`. `extension-markdown` goes beside `extension-html` there, `[typedAccess, html(…), markdown({ …, match: [/^docs\./] }), stores]`: `T` then asks the format applied last first whether it takes a message — by its key, exactly or by a `RegExp`, or by a predicate of the key and the message — and the format applied first renders every message no other one takes. `extension-slate`, `extension-portable-text` and `extension-prosemirror` go anywhere among them, `[typedAccess, html(…), slate(…), portableText(…), prosemirror(…), stores]`: without `match` each takes the keys whose value is a document of its own shape, and no other.
 
 ## Creating Custom Extensions
 
