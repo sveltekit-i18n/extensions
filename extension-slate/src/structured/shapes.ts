@@ -192,10 +192,106 @@ export const portableLeaves = (value: unknown): string[] | null => {
   return leaves;
 };
 
+/** The `content` of a ProseMirror node: a list, `undefined` for a node without one, or `null` for anything else. */
+export const contentOf = (node: Node): readonly unknown[] | null | undefined => {
+  const content = field(node, 'content');
+
+  if (content === undefined) return undefined;
+
+  return Array.isArray(content) ? content : null;
+};
+
+/**
+ * Whether a value has the shape of a ProseMirror document, as Tiptap and
+ * Storyblok store it: an object of the `type` `doc` whose `content`, when it
+ * has one, is a list of nodes, each an object with a string `type` and a list
+ * of `content` or none, down to the nodes of the `type` `text`, which hold a
+ * string `text`. Each object is met once, and the walk has a stack of its
+ * own, since a catalogue is consumer data.
+ */
+export const isProseMirror = (value: unknown): boolean => {
+  if (!isNode(value) || field(value, 'type') !== 'doc') return false;
+
+  const met = new Set<Node>([value]);
+  const stack: (readonly unknown[] | null | undefined)[] = [contentOf(value)];
+
+  while (stack.length > 0) {
+    const content = stack.pop();
+
+    if (content === null) return false;
+
+    for (const node of content ?? []) {
+      if (!isNode(node) || met.has(node)) return false;
+
+      met.add(node);
+
+      const type = field(node, 'type');
+
+      if (typeof type !== 'string' || (type === 'text' && typeof field(node, 'text') !== 'string')) return false;
+
+      stack.push(contentOf(node));
+    }
+  }
+
+  return true;
+};
+
+export const isText = (node: Node) => field(node, 'type') === 'text';
+
+/**
+ * The marks of a ProseMirror text node: the members of its `marks` that have
+ * a string `type`, each as often as the node names it. Which of them are one
+ * mark is for the render to say, by its mappings, so the depth counts them
+ * all, which is never fewer than render. It reads no `attrs`.
+ */
+export const proseMirrorMarks = (node: Node): Node[] => {
+  const marks = field(node, 'marks');
+
+  return (Array.isArray(marks) ? marks as unknown[] : []).filter((mark): mark is Node => isNode(mark) && typeof field(mark, 'type') === 'string');
+};
+
+/**
+ * The paths of the text of a ProseMirror document, relative to it and joined
+ * by dots, or `null` for a value that has no such shape or renders more than
+ * 32 elements deep: each node, the body the rows of a table render inside and
+ * each mark a text names are a level each.
+ */
+export const proseMirrorLeaves = (value: unknown): string[] | null => {
+  if (!isProseMirror(value)) return null;
+
+  const leaves: string[] = [];
+  const stack: [Node, string, number][] = [];
+  const push = (node: Node, path: string, depth: number) => {
+    const content = (contentOf(node) ?? []) as Node[];
+
+    for (let index = content.length - 1; index >= 0; index -= 1) stack.push([content[index], `${path}content.${index}`, depth]);
+  };
+
+  push(value as Node, '', 1);
+
+  for (let entry = stack.pop(); entry; entry = stack.pop()) {
+    const [node, path, depth] = entry;
+
+    if (isText(node)) {
+      if (depth - 1 + proseMirrorMarks(node).length > MAX_DEPTH) return null;
+
+      leaves.push(`${path}.text`);
+    } else {
+      if (depth > MAX_DEPTH) return null;
+
+      push(node, `${path}.`, field(node, 'type') === 'table' ? depth + 2 : depth + 1);
+    }
+  }
+
+  return leaves;
+};
+
 /**
  * Whether a value is a document a structured format renders: one of Portable
- * Text's shape by that format's bounds, any other by those of a document
- * nested by `children`. A value of either shape beyond its bounds is a
- * document of no format.
+ * Text's or ProseMirror's shape by that format's bounds, any other by those
+ * of a document nested by `children`. A value of any of these shapes beyond
+ * its bounds is a document of no format.
  */
-export const isStructured = (value: unknown) => (isPortableText(value) ? portableLeaves(value) : nestedLeaves(value)) !== null;
+export const isStructured = (value: unknown) => (isPortableText(value)
+  ? portableLeaves(value)
+  : isProseMirror(value) ? proseMirrorLeaves(value) : nestedLeaves(value)) !== null;

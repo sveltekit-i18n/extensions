@@ -373,7 +373,7 @@ Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/
 
 ## Size
 
-About 17 kB minified, 7 kB gzipped, with what it shares with the other formats included, and no dependency.
+About 18 kB minified, 7 kB gzipped, with what it shares with the other formats included, and no dependency.
 
 ## Documentation
 
