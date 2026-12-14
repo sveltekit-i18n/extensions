@@ -23,6 +23,6 @@ const compile = (project: string) => run(process.execPath, [TSC, '-p', resolve(R
 
 // Each directory under tests/types is a program of its own, compiled against
 // the build, so these run after `npm run build`, as `npm test` does.
-it('types `preload` as undefined on a core without it', async () => {
+it('types `preload` and `fallbackLocales` as undefined on a core without them', async () => {
   expect(await compile('tests/types/earlier/tsconfig.json')).toBe('');
 }, 60_000);

@@ -11,3 +11,9 @@ void output.preload('en');
 
 export const direct: undefined = output.preload;
 export const throughPipe: undefined = piped.preload;
+
+// @ts-expect-error a core without `fallbackLocales()` has no member to pass through
+void output.fallbackLocales('en');
+
+export const fallbacksDirect: undefined = output.fallbackLocales;
+export const fallbacksThroughPipe: undefined = piped.fallbackLocales;
