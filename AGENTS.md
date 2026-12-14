@@ -122,6 +122,19 @@ TypeScript ESM (`"type": "module"`, `strict`), npm with `package-lock.json`,
 `svelte-package` build to `dist/`, Vitest + `vite-plugin-svelte`, ESLint 10
 flat config, Node 22+, `svelte >=5` peer.
 
+`tests.yml` runs each package through the family's matrix, base's reusable
+`matrix.yml`: the suite on Linux on Node 22, 24 and 26, on macOS on Node 24
+and on Windows on Node 26 (on every event but a draft pull request; no Bun
+or Deno leg), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
+the whole suite runs; 7 ships no compiler API, which `svelte-package`'s
+declarations, ESLint, svelte-check and the in-process programs use, so its
+leg builds on the lockfile's TypeScript first and runs only what calls the
+`tsc` binary — on Linux, and on Windows after the suite. Every package's
+`npm test` and that leg compile its shipped declarations as a consumer's
+program does (`npm run typecheck:shipped`: `tests/types/shipped/`, importing
+the package by its name through `exports`, at `skipLibCheck: false`), a
+program of its own outside `typecheck` and ESLint.
+
 ## The `@sveltekit-i18n/base` dependency
 
 `base` is a **peer dependency** — the consumer brings the instance an extension
