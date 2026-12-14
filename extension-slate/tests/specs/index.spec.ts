@@ -311,19 +311,65 @@ describe('the fallback locale', () => {
     const marked = [{ _type: 'block', children: [span(33)] }];
     const rising = Array.from({ length: 20 }, (_, index) => ({ _type: 'block', children: [span(0)], listItem: 'bullet', level: index + 1 }));
     const nested = (levels: number): unknown => (levels === 0 ? text('deep') : { type: 'quote', children: [nested(levels - 1)] });
+    const quoted = (levels: number): unknown => (levels === 0
+      ? { type: 'paragraph', content: [{ type: 'text', text: 'deep' }] }
+      : { type: 'blockquote', content: [quoted(levels - 1)] });
+    const strong = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, (_, index) => ({ type: `m${index}` })) }] }] };
+    // The depth counts each mark a text node names: what its marks render as is the mappings' to say.
+    const doubled = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: Array.from({ length: 33 }, () => ({ type: 'bold' })) }] }] };
+    const keys = ['marked', 'rising', 'nested', 'quoted', 'strong', 'doubled'];
     const reports: Report[] = [];
     const i18n = new I18n({
       ...CONFIG,
       fallbackLocale: 'en',
       translations: {
-        en: { marked: [paragraph(text('English'))], rising: [paragraph(text('English'))], nested: [paragraph(text('English'))] },
-        cs: { marked, rising, nested: [nested(33)] },
+        en: Object.fromEntries(keys.map((key) => [key, [paragraph(text('English'))]])),
+        cs: { marked, rising, nested: [nested(33)], quoted: { type: 'doc', content: [quoted(32)] }, strong, doubled },
       },
       extensions: [slate({ onReport: (report) => reports.push(report) })],
     });
 
-    ['marked', 'rising', 'nested'].forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe('<p>English</p>'));
+    keys.forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe('<p>English</p>'));
     expect(reports).toEqual([]);
+  });
+
+  it('ends the search at a locale that holds a ProseMirror document under the key', () => {
+    const i18n = new I18n({
+      ...CONFIG,
+      fallbackLocale: 'en',
+      translations: {
+        en: { k: [paragraph(text('English'))], empty: [paragraph(text('English'))], none: [paragraph(text('English'))] },
+        cs: {
+          k: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'ProseMirror' }] }] },
+          empty: { type: 'doc' },
+          none: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text' }] }] },
+        },
+      },
+      extensions: [slate({ onReport: null })],
+    });
+
+    expect(shown(i18n, { key: 'k', locale: 'cs' })).toBe('k');
+    expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
+    expect(shown(i18n, { key: 'none', locale: 'cs' })).toBe('<p>English</p>');
+  });
+
+  it('ends the search at a ProseMirror document whose mark holds a list with a hole, and reads no length of it', () => {
+    const marked = (list: unknown[]) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: [{ type: 'x', attrs: { list } }] }] }] });
+    const i18n = new I18n({
+      ...CONFIG,
+      fallbackLocale: 'en',
+      preprocess: 'none',
+      translations: {
+        en: { holed: [paragraph(text('English'))], empty: [paragraph(text('English'))], vast: [paragraph(text('English'))] },
+        // eslint-disable-next-line no-sparse-arrays
+        cs: { holed: marked([, 1]), empty: marked(new Array(2)), vast: marked(new Array(1e8)) },
+      },
+      extensions: [slate({ onReport: null })],
+    });
+
+    expect(shown(i18n, { key: 'holed', locale: 'cs' })).toBe('holed');
+    expect(shown(i18n, { key: 'empty', locale: 'cs' })).toBe('empty');
+    expect(shown(i18n, { key: 'vast', locale: 'cs' })).toBe('vast');
   });
 
   it('reads nothing of another locale without one', () => {
