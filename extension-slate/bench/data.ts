@@ -81,6 +81,47 @@ export const check = () => {
   }
 };
 
+/** The sizes a first render is timed at, in elements of the document's root. */
+export const SIZES = [20, 200];
+
+/** The rounds of a first render, and the trees they read: `time`'s rounds, its three of warm-up and the check's. */
+export const FIRST = { inner: 10, samples: 15 };
+const TREES = FIRST.inner * (FIRST.samples + 3) + 1;
+
+/** A document of `size` elements: paragraphs of marks around a link, every fourth element a list of one item. */
+const sized = (size: number) => Array.from({ length: size }, (_, i) => (i % 4 === 3
+  ? { type: 'list', format: 'unordered', children: [{ type: 'list-item', children: [text('Item '), text(`${i}`, { italic: true })] }] }
+  : { type: 'paragraph', children: [text('Read '), { type: 'link', url: '/docs', children: [text('the '), text('whole', { italic: true }), text(` guide ${i}`)] }, text('.')] }));
+
+const bodyOf = (size: number) => Array.from({ length: size }, (_, i) => (i % 4 === 3
+  ? `<ul><li>Item <em>${i}</em></li></ul>`
+  : `<p>Read <a href="/docs">the <em>whole</em> guide ${i}</a>.</p>`)).join('');
+
+/**
+ * A server render of a document of `size` elements that no render has read:
+ * each call renders a tree of its own, so none meets what an earlier one
+ * kept. The last tree is rendered here, and checked.
+ */
+export const first = (size: number) => {
+  const i18n = new I18n({
+    initLocale: 'en',
+    parser,
+    log: { level: 'error' },
+    translations: { en: Object.fromEntries(Array.from({ length: TREES }, (_, index) => [`tree${index}`, sized(size)])) },
+    extensions: [slate({ onReport: null })],
+  });
+  const ssr = (index: number) => {
+    if (index >= TREES) throw new Error(`A first render asked for tree ${index} of ${TREES}.`);
+
+    return render(i18n.T, { props: { key: `tree${index}` } }).body;
+  };
+  const actual = ssr(TREES - 1).replace(/<!--[^>]*-->/g, '');
+
+  if (actual !== bodyOf(size)) throw new Error(`The first render of ${size} elements gave ${actual}, not ${bodyOf(size)}.`);
+
+  return ssr;
+};
+
 const FORMATS = Symbol.for('sveltekit-i18n.extension.T@1');
 
 /**

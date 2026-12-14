@@ -211,6 +211,17 @@ describe('<T>', () => {
     expect(once([{ type: 'paragraph', children: [] }]).html).toBe('<p></p>');
   });
 
+  it('leaves a Portable Text document to that format, and takes an element that merely carries `_type`', () => {
+    const portable = [{ _type: 'block', style: 'normal', children: [{ _type: 'span', text: 'a', marks: [] }] }];
+    const typed = [{ _type: 'block', type: 'paragraph', children: [text('a', { bold: true })] }, { _type: 'x', type: 'quote', children: [text('b')] }];
+
+    expect(once(portable)).toEqual({ html: 'k', reports: [] });
+    // A member of another `_type` beside a text block is Portable Text's own type, whatever its `children` hold.
+    expect(once([{ _type: 'figure', type: 'quote', children: [text('a')] }, ...portable])).toEqual({ html: 'k', reports: [] });
+    expect(once([{ _type: 'gallery', children: ['a.jpg'] }, ...portable])).toEqual({ html: 'k', reports: [] });
+    expect(once(typed)).toEqual({ html: '<p><strong>a</strong></p><blockquote>b</blockquote>', reports: [] });
+  });
+
   it('takes no value that holds one object twice for a document, by the default `match` either', () => {
     let shared: unknown = text('a');
 
@@ -275,6 +286,43 @@ describe('the fallback locale', () => {
     expect(shown(i18n, { key: 'k', locale: 'cs' })).toBe('Jen text');
     expect(shown(i18n, { key: 'deep.k', locale: 'cs' })).toBe('Hluboko');
     expect(shown(i18n, { key: 'k', locale: 'en' })).toBe('<p>English</p>');
+    expect(reports).toEqual([]);
+  });
+
+  it('ends the search at a locale that holds a Portable Text document under the key', () => {
+    const reports: Report[] = [];
+    const i18n = new I18n({
+      ...CONFIG,
+      fallbackLocale: 'en',
+      translations: {
+        en: { k: [paragraph(text('English'))] },
+        cs: { k: [{ _type: 'block', children: [{ _type: 'span', text: 'Portable' }] }] },
+      },
+      extensions: [slate({ onReport: (report) => reports.push(report) })],
+    });
+
+    expect(shown(i18n, { key: 'k', locale: 'cs' })).toBe('k');
+    expect(shown(i18n, { key: 'k', locale: 'en' })).toBe('<p>English</p>');
+    expect(reports).toEqual([]);
+  });
+
+  it('goes on past a locale whose value under the key is too deep for any format to render', () => {
+    const span = (marks: number) => ({ _type: 'span', text: 'x', marks: Array.from({ length: marks }, (_, index) => `m${index}`) });
+    const marked = [{ _type: 'block', children: [span(33)] }];
+    const rising = Array.from({ length: 20 }, (_, index) => ({ _type: 'block', children: [span(0)], listItem: 'bullet', level: index + 1 }));
+    const nested = (levels: number): unknown => (levels === 0 ? text('deep') : { type: 'quote', children: [nested(levels - 1)] });
+    const reports: Report[] = [];
+    const i18n = new I18n({
+      ...CONFIG,
+      fallbackLocale: 'en',
+      translations: {
+        en: { marked: [paragraph(text('English'))], rising: [paragraph(text('English'))], nested: [paragraph(text('English'))] },
+        cs: { marked, rising, nested: [nested(33)] },
+      },
+      extensions: [slate({ onReport: (report) => reports.push(report) })],
+    });
+
+    ['marked', 'rising', 'nested'].forEach((key) => expect(shown(i18n, { key, locale: 'cs' })).toBe('<p>English</p>'));
     expect(reports).toEqual([]);
   });
 
@@ -382,6 +430,16 @@ describe('the vocabulary', () => {
     );
 
     expect(html).toBe('<p><strong><mark>x</mark></strong></p>');
+  });
+
+  it('maps a mark by the marks alone, and an element by the elements alone', () => {
+    const { html, reports } = once(
+      [paragraph(text('x', { code: true })), { type: 'bold', children: [text('y', { bold: true })] }],
+      { elements: { bold: 'quote', italic: 'quote' }, marks: { paragraph: 'italic' } },
+    );
+
+    expect(html).toBe('<p><code>x</code></p><blockquote><strong>y</strong></blockquote>');
+    expect(reports).toEqual([]);
   });
 
   it('takes no prototype member for a type, a mark or a field', () => {

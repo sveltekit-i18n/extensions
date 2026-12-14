@@ -76,9 +76,9 @@ The extension returns the instance it receives, so `new I18n(...)` stays the ins
 
 A document is a list of at least one element. An element is an object with a list of `children`, each an element or a leaf, and a leaf is an object without `children` whose `text` is a string. Elements nest at most 32 deep, and each element and leaf is an object of its own. Anything else — a string, a list of strings, a list holding a leaf at its root, an empty list, a value that holds one object twice or holds itself — is no document.
 
-The extension tells a document by that shape alone, so a list that merely looks like one (a menu of `{ children: [{ text }] }` items) is rendered as one.
+The extension tells a document by that shape, so a list that merely looks like one (a menu of `{ children: [{ text }] }` items) is rendered as one. The one exception is a value of the shape of a [Portable Text](https://www.portabletext.org) document — a list of objects that each carry a string `_type`, at least one of them a `block` with a list of `children`, whose children each carry a string `_type` too, and no member or child appearing twice — which is left to a format that renders Portable Text and is no document here. An element that merely carries `_type` is still an element.
 
-`<T>` reads the document off `rawTranslations`, however the catalogue splits its key between flat names and levels — `{ page: { article: […] } }`, `{ 'page.article': […] }` and `{ 'page.home': { article: […] } }` alike — and renders it whole, from one locale: the one asked for, or else the first of its [fallback locales](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md) that holds a document under the key. A locale that holds a string under the key has its own text: the search ends there, and the key renders as that message, never as the document of a later locale. It never mixes the elements of one locale with the text of another.
+`<T>` reads the document off `rawTranslations`, however the catalogue splits its key between flat names and levels — `{ page: { article: […] } }`, `{ 'page.article': […] }` and `{ 'page.home': { article: […] } }` alike — and renders it whole, from one locale: the one asked for, or else the first of its [fallback locales](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md) that holds a document under the key. A locale that holds a string under the key has its own text: the search ends there, and the key renders as that message, never as the document of a later locale. So does a locale that holds a Portable Text document a format would render: the key is that format's there. A locale that holds anything else under the key — nothing, a list that is no document, a value of a document's shape nested too deep to render — is passed over. It never mixes the elements of one locale with the text of another.
 
 ## Text and the parser
 
@@ -180,7 +180,7 @@ A name no layer maps is unwrapped — its content renders, the element does not 
 
 ## Attributes and URLs
 
-What a mapping reads off a node is consumer data, so a native element takes only the attributes its tag allows, each a string, a boolean or a finite number; anything else — an event handler, `class`, `style`, `id` — is dropped and reported. The app sets those through an entry's `props`. A component receives every prop its mapping reads.
+What a mapping reads off a node is consumer data, so a native element takes only the attributes its tag allows, each a string, a boolean or a finite number; anything else — an event handler, `class`, `style`, `id` — is dropped and reported. The app sets those through an entry's `props`. A component receives every prop its mapping reads, unchecked but for a URL (below), so a component should not spread its props onto an element.
 
 | Element | Attributes |
 |---------|------------|
@@ -219,7 +219,7 @@ type Report = {
 | `url-blocked` | An `href` or a `src` with a scheme that is not allowed, or one that is no string. |
 | `nesting-invalid` | The elements the map makes of the document would not parse back into the same tree: the document rendered as its text. |
 | `text-raw` | The document's text is not among the translations under its dotted keys, as any `preprocess` but `'full'` leaves it: it rendered as it is, without the parser. Once per render. |
-| `document-missing` | `match` takes the key, and it holds no document the locale renders — none in the locale or its fallback locales, or a string before one: what `t()` returns for it rendered as text. |
+| `document-missing` | `match` takes the key, and it holds no document the locale renders — none in the locale or its fallback locales, or a string or a Portable Text document before one: what `t()` returns for it rendered as text. |
 
 `locale` is the locale the document was read in, or the one asked for when there is none. A report is made each time the document renders — on the server and again in the browser, and on every change of a prop, the locale or the translations — so a channel that counts should deduplicate. A channel that throws does not stop the render.
 
@@ -244,7 +244,7 @@ export const i18n = new I18n({
 
 Here every key that holds a document renders as one, every other key under `docs.` as Markdown, and the rest as HTML.
 
-- **Without `match`, this format takes the keys that hold a document**, in the locale rendered or, where that locale holds no string under the key, its fallback locales, and no other. A message of the other formats is a string, which is never a document, so `slate(…)` may stand anywhere in the pipe, first included.
+- **Without `match`, this format takes the keys that hold a document**, in the locale rendered or, where that locale holds neither a string nor a Portable Text document under the key, its fallback locales, and no other. A message of the other formats is a string, which is never a document, so `slate(…)` may stand anywhere in the pipe, first included.
 - **With `match`, it takes the keys `match` names instead**: a string takes a key exactly, a `RegExp` a key it matches from its start, and a predicate `(key, message) => boolean` one it returns `true` for, given what `t()` returns for the key. A key it takes that holds no document renders as text and reports `document-missing`. See [`extension-html`'s README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html#several-formats) for the matchers, which the formats share.
 - **Order.** `T` asks the formats from the one applied last to the first, and the first that takes the key renders it. A key none takes renders with the format applied first.
 - **The map.** Each format's `components` option is its own. The `components` prop takes one map of the entries of every format; each format reads the names it renders, so an entry under `code` or `link` applies to this format's node of that name and to another format's alike.
@@ -370,12 +370,12 @@ Strapi's `<del>` is an entry of the component map away, `components: { strikethr
 - **The document is data of the catalogue.** A loader delivers it as it delivers strings, so a document fetched from a CMS at request time is the loader's to fetch.
 - **A custom `preprocess` that renames or drops keys** leaves the text without its keys: it renders raw (`text-raw`).
 - **A locale is found by the name its table has**, exactly or without regard to case.
-- **Elements nest at most 32 deep.** A deeper value is no document.
+- **Elements nest at most 32 deep.** A deeper value is no document: the search goes on to the fallback locales past it.
 - **No editor.** The extension renders a document; it ships nothing of Slate.
 
 ## Size
 
-About 12 kB minified, 5 kB gzipped, with what it shares with the other formats included, and no dependency.
+About 16 kB minified, 6 kB gzipped, with what it shares with the other formats included, and no dependency.
 
 ## Documentation
 

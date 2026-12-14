@@ -1,28 +1,44 @@
+<script lang="ts" module>
+  // A tree is read once per format and options for as long as the instance
+  // holds it: a table is replaced whole when it changes.
+  const read = new WeakMap<object, WeakMap<Settings, Piece[]>>();
+
+  const piecesOf = (tree: object, structure: Structure, stated: Settings) => {
+    const known = read.get(tree) ?? new WeakMap<Settings, Piece[]>();
+    const pieces = known.get(stated) ?? (structure.merges ? arrange(structure.read(tree, stated), [structure.marks, stated.marks]) : structure.read(tree, stated));
+
+    read.set(tree, known.set(stated, pieces));
+
+    return pieces;
+  };
+</script>
+
 <script lang="ts">
   import type { I18n } from '@sveltekit-i18n/base';
   import { untrack } from 'svelte';
 
-  import { find, own } from './document.js';
-  import { build, marksOf, nests, textOf } from './render.js';
-  import { messageOf } from './shared/match.js';
-  import type { Takes } from './shared/match.js';
-  import Parts from './shared/Parts.svelte';
-  import { names, resolve } from './shared/resolve.js';
-  import type { Components, Options, Report } from './types.js';
-  import { DEFAULT_COMPONENTS, DEFAULT_ELEMENTS, DEFAULT_MARKS } from './vocabulary.js';
+  import { messageOf } from '../shared/match.js';
+  import type { Takes } from '../shared/match.js';
+  import Parts from '../shared/Parts.svelte';
+  import { names, resolve } from '../shared/resolve.js';
+  import type { Layer } from '../shared/types.js';
+  import { own } from './find.js';
+  import type { Find } from './find.js';
+  import { arrange, build, nests, textOf } from './render.js';
+  import type { Piece, Report, Settings, Structure } from './types.js';
 
   type Props = {
     i18n: I18n<any, any, any, any>;
-    options: { stated: Options; routed: Takes | undefined };
+    options: { stated: Settings; routed: Takes | undefined; structure: Structure; find: Find };
     key: string;
     params?: unknown;
     args?: unknown[];
     locale?: string;
-    components?: Components;
+    components?: Layer;
   };
 
   const { i18n, options, key, params, args = [], locale, components }: Props = $props();
-  const { stated, routed } = $derived(options);
+  const { stated, routed, structure, find } = $derived(options);
 
   const found = $derived(find(i18n, key, locale));
 
@@ -36,8 +52,8 @@
     }
   });
 
-  const lookup = (name: string) => {
-    const resolved = resolve(name, [DEFAULT_COMPONENTS, stated.components, components]);
+  const lookup = (name: string, custom: boolean) => {
+    const resolved = resolve(name, [custom ? undefined : structure.components, stated.components, components]);
     // `null` unmaps a name on purpose: nothing to report.
     const named = [stated.components, components].some((layer) => names(layer, name));
 
@@ -67,9 +83,10 @@
     const table: unknown = own(i18n.translations, found.locale);
     let raw = false;
 
-    const nodes = build(found.tree, {
-      elements: [DEFAULT_ELEMENTS, stated.elements],
-      marks: marksOf([DEFAULT_MARKS, stated.marks]),
+    const nodes = build(piecesOf(found.tree, structure, stated), {
+      elements: [structure.elements, stated.elements],
+      marks: [structure.marks, stated.marks],
+      merges: structure.merges,
       lookup,
       text: (path, text) => {
         const leaf = `${key}.${path}`;
@@ -103,14 +120,14 @@
       });
     }
 
-    if (nests(nodes)) return nodes;
+    if (nests(nodes, structure.components)) return nodes;
 
     report({
       code: 'nesting-invalid',
       message: `The elements of the document for key '${key}', as the map renders them, would not parse back into the same tree; it was rendered as text.`,
     });
 
-    return [textOf(nodes)];
+    return [textOf(nodes, structure.components)];
   });
 </script>
 

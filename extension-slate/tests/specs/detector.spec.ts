@@ -44,6 +44,19 @@ describe('documentsFactory', () => {
     ].forEach((value) => expect(detect(value, context('k'))).toBeNull());
   });
 
+  it('gives `null` for a document Portable Text reads, and takes an element that merely carries `_type`', () => {
+    const span = (value: string) => ({ _type: 'span', text: value });
+
+    expect(detect([{ _type: 'block', children: [span('a')] }], context('k'))).toBeNull();
+    expect(detect([{ _type: 'image' }, { _type: 'block', children: [span('a'), { _type: 'badge' }] }], context('k'))).toBeNull();
+    expect(detect([{ _type: 'block', children: [] }], context('k'))).toBeNull();
+    expect(detect([{ _type: 'figure', children: [{ text: 'a' }] }, { _type: 'block', children: [span('b')] }], context('k'))).toBeNull();
+
+    expect(detect([{ _type: 'block', children: [{ text: 'a' }] }], context('k'))).toEqual(['0.children.0.text']);
+    expect(detect([{ _type: 'x', type: 'paragraph', children: [span('a')] }], context('k'))).toEqual(['0.children.0.text']);
+    expect(detect([{ _type: 'block', children: [{ _type: 'span', text: 'a' }] }, { type: 'paragraph', children: [] }], context('k'))).toEqual(['0.children.0.text']);
+  });
+
   it('gives `null` for a value that holds one object twice, so its work is bounded by its objects', () => {
     let shared: unknown = { text: 'a' };
 

@@ -1,19 +1,20 @@
 import type { Extension, I18n } from '@sveltekit-i18n/base';
 
-import { find } from './document.js';
-import Rich from './Rich.svelte';
-import { withT } from './shared/component.js';
-import { takesOf } from './shared/match.js';
-import type { Takes } from './shared/match.js';
-import type { Options, Props, WithSlate, WithT } from './types.js';
+import { slate as structure } from './slate.js';
+import { documentsFactoryOf } from './structured/documents.js';
+import { structured } from './structured/extension.js';
+import type { DocumentsOptions, Options, WithSlate, WithT } from './types.js';
 
-export { documentsFactory } from './document.js';
-export type { DocumentsOptions } from './document.js';
-export type { Components, Elements, Entry, Mapping, Marks, Match, Node, Options, Part, Props, Report, WithSlate, WithT } from './types.js';
+export type { Components, DocumentsOptions, Elements, Entry, Mapping, Marks, Match, Node, Options, Part, Props, Report, WithSlate, WithT } from './types.js';
 
 type AnyI18n = I18n<any, any, any, any>;
 
-const holdsDocument: Takes = (i18n, { key, locale }) => find(i18n, key, locale) !== undefined;
+/**
+ * The build-time half of the extension: tells a schema generator which values
+ * of a catalogue are documents, by the shape the extension renders by, and
+ * among the keys of `options.keys` alone when it is given.
+ */
+export const documentsFactory: Extension.DocumentsFactory<DocumentsOptions> = documentsFactoryOf(structure);
 
 /**
  * Renders the Slate document a key holds as elements and components:
@@ -24,30 +25,6 @@ const holdsDocument: Takes = (i18n, { key, locale }) => find(i18n, key, locale) 
  * format of that `T`, which renders the keys that hold a document, or those
  * `match` takes.
  */
-const slate = (options: Options) => {
-  if (typeof options !== 'object' || options === null || typeof (options as Partial<AnyI18n>).loadTranslations === 'function') {
-    throw new TypeError('slate is a factory of the options: put `slate({ onReport })` in `extensions`.');
-  }
-
-  const applied = new WeakSet<object>();
-  const routed = takesOf('slate', options.match, (value) => value);
-  const settings = { stated: options, routed };
-
-  const extension = <I extends AnyI18n>(i18n: I): WithT<I> => {
-    if (applied.has(i18n)) return i18n as WithT<I>;
-
-    if (typeof i18n?.t !== 'function' || typeof i18n.l !== 'function') {
-      throw new TypeError('slate() needs the instance itself: put it before any extension whose output is no instance, such as `stores`.');
-    }
-
-    const augmented = withT<I, Props<I>>('slate', i18n, Rich, settings, routed ?? holdsDocument);
-
-    applied.add(i18n);
-
-    return augmented;
-  };
-
-  return extension as typeof extension & Extension.Generic<WithSlate>;
-};
+const slate = structured(structure, (options: Options) => options) as (options: Options) => (<I extends AnyI18n>(i18n: I) => WithT<I>) & Extension.Generic<WithSlate>;
 
 export default slate;
