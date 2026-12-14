@@ -5,8 +5,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  // Build outputs, and a type program of its own; node_modules is ignored by default.
-  { ignores: ['**/dist/', '**/.svelte-kit/', 'tests/types/documents/'] },
+  // Build outputs, and the type programs of their own; node_modules is ignored by default.
+  { ignores: ['**/dist/', '**/.svelte-kit/', 'tests/types/documents/', 'tests/types/core-3.0/'] },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {

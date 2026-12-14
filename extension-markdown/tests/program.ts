@@ -5,8 +5,11 @@ import ts from 'typescript';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** A program of one file of the package, under its compiler options with `options` over them. */
-export const compile = (file: string, options: ts.CompilerOptions = {}) => {
+/**
+ * A program of one file of the package, under its compiler options with
+ * `options` over them, and of the `scripts` it has no reference to.
+ */
+export const compile = (file: string, options: ts.CompilerOptions = {}, scripts: string[] = []) => {
   const config = ts.getParsedCommandLineOfConfigFile(resolve(ROOT, 'tsconfig.json'), options, {
     ...ts.sys,
     onUnRecoverableConfigFileDiagnostic: (diagnostic) => { throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')); },
@@ -15,7 +18,7 @@ export const compile = (file: string, options: ts.CompilerOptions = {}) => {
   if (!config) throw new Error('The package has no config.');
 
   const path = resolve(ROOT, file);
-  const program = ts.createProgram({ rootNames: [path], options: config.options, configFileParsingDiagnostics: config.errors });
+  const program = ts.createProgram({ rootNames: [path, ...scripts.map((script) => resolve(ROOT, script))], options: config.options, configFileParsingDiagnostics: config.errors });
   const source = program.getSourceFile(path);
 
   if (!source) throw new Error(`${file} is not in its program.`);

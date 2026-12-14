@@ -167,7 +167,13 @@ workflow.
   instance's schema and, for the registered schema, the keys of
   `SvelteKitI18n.Register['documents']`, which the core does not read; a
   type test of that registration is a program of its own
-  (`tests/types/documents/`), outside `typecheck` and ESLint.
+  (`tests/types/documents/`), outside `typecheck` and ESLint, and so is
+  the probe `cost.spec.ts` counts a document key's cost in, once per
+  registration (`cost.small.d.ts`, `cost.large.d.ts`). A 3.0 core declares no
+  registry, so both declare it themselves, and `tests/specs/core.spec.ts`
+  compiles the shipped declarations (`tests/types/core-3.0/`) at
+  `skipLibCheck: false` against that core, the aliased devDependency
+  `@sveltekit-i18n/base-3.0`.
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.

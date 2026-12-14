@@ -10,8 +10,8 @@ import { compile, diagnostics } from '../program';
  * member, so the count grows with the schema. It counts the comparisons,
  * not the contextual typing of a literal, which still walks the union.
  */
-const measure = () => {
-  const { program, source: file } = compile('tests/types/cost.ts');
+const measure = (probe = 'tests/types/cost.ts', scripts: string[] = []) => {
+  const { program, source: file } = compile(probe, {}, scripts);
   const checker = program.getTypeChecker();
   const relations = () => Object.values(program.getRelationCacheSizes()).reduce((sum, size) => sum + size, 0);
   const counts: Record<string, number> = {};
@@ -49,6 +49,36 @@ describe('the cost of a `<T>` usage', () => {
       ["renderStrictSmall({ key: 'ns.r9', params: { name: 'x' } })", "renderStrictLarge({ key: 'ns.r99', params: { name: 'x' } })"],
     ]) {
       expect(counts[large], large).toBeLessThan(2 * counts[small]);
+    }
+  }, 60_000);
+});
+
+describe('the cost of a `<T>` usage beside registered documents', () => {
+  let probes: Record<'small' | 'large', ReturnType<typeof measure>> | undefined;
+  const measured = () => (probes ??= {
+    small: measure('tests/types/documents/cost.ts', ['tests/types/documents/cost.small.d.ts']),
+    large: measure('tests/types/documents/cost.ts', ['tests/types/documents/cost.large.d.ts']),
+  });
+
+  it('compiles the probe', () => {
+    expect(measured().small.diagnostics).toEqual([]);
+    expect(measured().large.diagnostics).toEqual([]);
+  }, 60_000);
+
+  it('does not grow with the size of the schema or of the documents', () => {
+    const { small, large } = measured();
+    const controlled = "control({ key: 'doc.r99', params: { name: 'x' } })";
+
+    expect(large.counts[controlled]).toBeGreaterThan(5 * small.counts[controlled]);
+
+    for (const call of [
+      "render({ key: 'ns.r99', params: { name: 'x' } })",
+      "render({ key: 'ns.v99' })",
+      "render({ key: 'doc.r99', params: { name: 'x' } })",
+      "render({ key: 'doc.v99' })",
+    ]) {
+      expect(small.counts[call], call).toBeGreaterThan(0);
+      expect(large.counts[call], call).toBeLessThan(2 * small.counts[call]);
     }
   }, 60_000);
 });
