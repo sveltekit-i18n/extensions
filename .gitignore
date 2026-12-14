@@ -2,6 +2,11 @@ node_modules/
 dist/
 .svelte-kit/
 
+# The root's shared sources, copied into each package that lists them by
+# scripts/sync.mjs.
+extension-*/src/shared/
+extension-*/src/structured/
+
 .env
 .vscode
 .idea/

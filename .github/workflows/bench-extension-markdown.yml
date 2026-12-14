@@ -10,6 +10,8 @@ on:
       - extension-markdown/package-lock.json
       - extension-markdown/tsconfig.json
       - bench/**
+      - shared/**
+      - scripts/**
       - .github/workflows/bench-extension-markdown.yml
       - .github/workflows/bench.yml
 
