@@ -9,6 +9,7 @@ import Link from '../components/Link.svelte';
 import Page from '../components/Page.svelte';
 import { ARTICLE, ARTICLE_CS, CONFIG } from '../data';
 import { other } from '../format';
+import { BLOCKS, MARKUP } from '../strapi';
 
 // Svelte's hydration anchors are comments; what is asserted is the markup around them.
 const bodyOf = (i18n: unknown, props: Record<string, unknown>) => render(Page, { props: { i18n: i18n as { T: Component<any> }, props } }).body.replace(/<!--[^>]*-->/g, '');
@@ -72,6 +73,12 @@ describe('<T> on the server', () => {
 
     expect(bodyOf(i18n, { key: 'article', params: { name: 'Ann' } })).toBe(ARTICLE);
     expect(bodyOf(i18n, { key: 'plain' })).toBe('<span data-format="other">Hello!</span>');
+  });
+  it('renders a Strapi Blocks field as the browser does, without a report', () => {
+    const { body, reports } = ssr({ key: 'page' }, {}, { page: Object.values(BLOCKS).flat() });
+
+    expect(body).toBe(Object.values(MARKUP).join(''));
+    expect(reports).toEqual([]);
   });
 });
 
