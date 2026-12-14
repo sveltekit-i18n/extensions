@@ -10,14 +10,21 @@ type Element = Exclude<Rendered, string>;
 
 type Leaf = Extract<Piece, { path: string }>;
 
+/** A name of the defaults a name of the app's own renders as where nothing names it, and what that name renders as, by its mapping. */
+export type Instead = { name: string; lookup: () => Resolved | undefined };
+
 export type Reading = {
   /** The layers of element mappings and of mark mappings, the defaults first. */
   elements: readonly (Mappings | undefined)[];
   marks: readonly (Mappings | undefined)[];
   /** Whether leaves next to each other render inside one element of a mark they share, as `arrange` left it. */
   merges: boolean;
-  /** What a name renders as, in the app's layers alone for a `custom` one, or `undefined` for one the map leaves out. */
-  lookup: (name: string, custom: boolean) => Resolved | undefined;
+  /**
+   * What a name renders as, in the app's layers alone for a `custom` one, or
+   * `undefined` for one the map leaves out. Where nothing names it, what
+   * `instead` renders as, by its mapping, stands in its place.
+   */
+  lookup: (name: string, custom: boolean, instead?: Instead) => Resolved | undefined;
   /** The text a leaf renders, by its path in the document. */
   text: (path: string, raw: string) => string;
   drop: (dropped: Dropped) => void;
@@ -193,22 +200,42 @@ const apart = new WeakSet<Element>();
 /**
  * A document as it renders: each element under the name its mapping gives,
  * as the map renders that name, each leaf as its text inside its marks. An
- * element or a mark that is not mapped leaves its content in its place.
+ * element or a mark that is not mapped leaves its content in its place, but
+ * one of the app's own that names a fallback (`instead`), which renders as
+ * that name of the defaults does, by its mapping too.
  */
 export const build = (pieces: readonly Piece[], reading: Reading): Rendered[] => {
   const { elements, marks, merges, text, drop } = reading;
 
   const made = (piece: Mark | Exclude<Piece, Leaf>, layers: readonly (Mappings | undefined)[]): Element | undefined => {
     const part = partOf(piece, layers, drop);
-    const resolved = part === null ? undefined : reading.lookup(part.name, part.own);
 
-    if (part === null || resolved === undefined) return undefined;
+    if (part === null) return undefined;
+
+    let shown = part;
+    const fallback = piece.instead;
+    const instead = part.own && fallback !== undefined
+      ? {
+        name: fallback,
+        lookup: () => {
+          const replaced = partOf({ ...piece, type: fallback, custom: false }, layers, drop);
+          const found = replaced === null ? undefined : reading.lookup(replaced.name, replaced.own);
+
+          if (replaced !== null && found !== undefined) shown = replaced;
+
+          return found;
+        },
+      }
+      : undefined;
+    const resolved = reading.lookup(part.name, part.own, instead);
+
+    if (resolved === undefined) return undefined;
 
     // A tag is read once here, as the browser reads it, for every check after.
     const render = typeof resolved.render === 'string' ? resolved.render.toLowerCase() : resolved.render;
-    const element: Element = { render, tag: part.name, props: { ...propsOf(render, part, drop), ...resolved.props }, children: [] };
+    const element: Element = { render, tag: shown.name, props: { ...propsOf(render, shown, drop), ...resolved.props }, children: [] };
 
-    if (part.own) apart.add(element);
+    if (shown.own) apart.add(element);
 
     return element;
   };
@@ -317,7 +344,8 @@ export const nests = (nodes: Rendered[], defaults: Record<string, Entry>, inline
 
   const element = elementOf(node, defaults);
 
-  if (element === undefined) return nests(node.children, defaults, inline, within, parent);
+  // The app's own markup stands between the element around it and its children.
+  if (element === undefined) return nests(node.children, defaults, inline, within);
   if (inline && BLOCK_ELEMENTS.includes(element)) return false;
   if (within.includes(element)) return false;
   if (parent !== undefined && Object.hasOwn(ENDS_PARENT, element) && ENDS_PARENT[element].includes(parent)) return false;

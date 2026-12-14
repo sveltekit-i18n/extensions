@@ -195,7 +195,7 @@ An `href` or a `src` renders, on an element and on a component alike, only as a 
 
 ## Nesting
 
-A document comes from an editor, and a map can render its elements as anything, so before rendering, the elements the map makes of a document are checked against what a browser would parse back: no block element inside a `<p>` or an inline element, no link, button or form inside one of its own kind, and no list item or description item directly inside one it would end. A document that fails renders as its text, each block on a line of its own, and is reported, since the server-rendered page would not hydrate otherwise. Tables are not checked. A component is checked as the element its name renders as by default — a `link: Link` as an `<a>` — and one under a name of the app's own is not checked at all: its own markup is the app's to place.
+A document comes from an editor, and a map can render its elements as anything, so before rendering, the elements the map makes of a document are checked against what a browser would parse back: no block element inside a `<p>` or an inline element, no link, button or form inside one of its own kind, and no list item or description item directly inside one it would end. A document that fails renders as its text, each block on a line of its own, and is reported, since the server-rendered page would not hydrate otherwise. Tables are not checked. A component is checked as the element its name renders as by default — a `link: Link` as an `<a>` — and one under a name of the app's own as no element: its own markup is the app's to place, so what it holds is checked where it stands, except that no list item or description item in it ends the element around it.
 
 What the document cannot know is where it goes: a `<T>` inside a `<p>` renders the document's paragraphs inside it, which the browser moves out. Render a document where blocks may stand.
 
@@ -225,7 +225,7 @@ type Report = {
 
 ## Several formats
 
-[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html) and [`extension-markdown`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown) add a format to `T` too. With them in the pipe, `T` renders each key with one of the formats:
+[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html), [`extension-markdown`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown) and [`extension-portable-text`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text) add a format to `T` too. With them in the pipe, `T` renders each key with one of the formats:
 
 ```ts
 import html from '@sveltekit-i18n/extension-html';
@@ -244,7 +244,8 @@ export const i18n = new I18n({
 
 Here every key that holds a document renders as one, every other key under `docs.` as Markdown, and the rest as HTML.
 
-- **Without `match`, this format takes the keys that hold a document**, in the locale rendered or, where that locale holds neither a string nor a Portable Text document under the key, its fallback locales, and no other. A message of the other formats is a string, which is never a document, so `slate(…)` may stand anywhere in the pipe, first included.
+- **Without `match`, this format takes the keys that hold a document**, in the locale rendered or, where that locale holds neither a string nor a Portable Text document under the key, its fallback locales, and no other. A message of the string formats is a string, which is never a document, so `slate(…)` may stand anywhere in the pipe, first included.
+- **Beside `extension-portable-text`, each takes the documents of its own shape.** A Portable Text document is none of this format's, and a document of this format is none of Portable Text's. A locale that holds a document the other format renders under a key ends this format's search through the fallback locales, as a string does, whether or not that format is in the pipe.
 - **With `match`, it takes the keys `match` names instead**: a string takes a key exactly, a `RegExp` a key it matches from its start, and a predicate `(key, message) => boolean` one it returns `true` for, given what `t()` returns for the key. A key it takes that holds no document renders as text and reports `document-missing`. See [`extension-html`'s README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html#several-formats) for the matchers, which the formats share.
 - **Order.** `T` asks the formats from the one applied last to the first, and the first that takes the key renders it. A key none takes renders with the format applied first.
 - **The map.** Each format's `components` option is its own. The `components` prop takes one map of the entries of every format; each format reads the names it renders, so an entry under `code` or `link` applies to this format's node of that name and to another format's alike.

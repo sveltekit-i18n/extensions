@@ -617,6 +617,17 @@ describe('nesting', () => {
     expect(html).toBe('a');
     expect(reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
   });
+
+  it('checks what a component of a type of the app\'s own holds where it stands, but ends no item around it by an item inside it', () => {
+    const item = (...children: unknown[]) => ({ type: 'list-item', children });
+    const box = (...children: unknown[]) => ({ type: 'box', children });
+    const nested = once([{ type: 'list', children: [item(text('a'), box(item(text('b'))))] }], { components: { box: Link } });
+    const inside = once([paragraph(box(paragraph(text('a'))))], { components: { box: Link } });
+
+    expect(nested).toEqual({ html: '<ul><li>a<a data-link=""><li>b</li></a></li></ul>', reports: [] });
+    expect(inside.html).toBe('a');
+    expect(inside.reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
+  });
 });
 
 describe('a catalogue the core did not dot-notate', () => {

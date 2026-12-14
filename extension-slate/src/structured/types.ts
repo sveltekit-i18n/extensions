@@ -40,6 +40,11 @@ type Typed = {
   custom?: boolean;
   /** The props it renders with under a name no mapping function gave. */
   props?: Record<string, unknown>;
+  /**
+   * For a type of the app's own: a name of the defaults it renders as where
+   * nothing names it, reported still, in place of its content alone.
+   */
+  instead?: string;
 };
 
 /**

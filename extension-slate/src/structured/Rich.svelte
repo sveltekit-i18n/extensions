@@ -25,6 +25,7 @@
   import { own } from './find.js';
   import type { Find } from './find.js';
   import { arrange, build, nests, textOf } from './render.js';
+  import type { Instead } from './render.js';
   import type { Piece, Report, Settings, Structure } from './types.js';
 
   type Props = {
@@ -52,20 +53,24 @@
     }
   });
 
-  const lookup = (name: string, custom: boolean) => {
+  const lookup = (name: string, custom: boolean, instead?: Instead) => {
     const resolved = resolve(name, [custom ? undefined : structure.components, stated.components, components]);
     // `null` unmaps a name on purpose: nothing to report.
     const named = [stated.components, components].some((layer) => names(layer, name));
 
-    if (resolved === undefined && !named) {
-      report({
-        code: 'node-unmapped',
-        node: name,
-        message: `'${name}' in the document for key '${key}' is not mapped; its content was rendered without it.`,
-      });
-    }
+    if (resolved !== undefined || named) return resolved;
 
-    return resolved;
+    const replaced = instead?.lookup();
+
+    report({
+      code: 'node-unmapped',
+      node: name,
+      message: replaced === undefined
+        ? `'${name}' in the document for key '${key}' is not mapped; its content was rendered without it.`
+        : `'${name}' in the document for key '${key}' is not mapped; it was rendered as '${instead?.name}'.`,
+    });
+
+    return replaced;
   };
 
   const rendered = $derived.by(() => {
