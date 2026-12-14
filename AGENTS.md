@@ -31,12 +31,34 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
 (`base` / `lib` / `parsers` / `extensions`).
 
 - **Monorepo without workspaces** — like `parsers`: no root `package.json`;
-  each `extension-*/` directory is a fully standalone npm package with its own
-  `package.json`, lockfile, configs, tests, README, and LICENSE. There is no
+  each `extension-*/` directory is its own npm package with its own
+  `package.json`, lockfile, configs, tests, README, and LICENSE. A package
+  that lists shared sources (below) installs and builds only inside this
+  repository, since its `prepare` runs `../scripts/sync.mjs`; the tarball it
+  publishes carries the copies and installs anywhere. There is no
   CHANGELOG file: release notes are the GitHub Releases `publish.yml` creates
   per package tag (`extension-stores@<version>`).
 - The root holds only `README.md` (extension pipe overview + package index),
-  this file, `CLAUDE.md`, `.gitignore`, `.github/workflows/` and `bench/`.
+  this file, `CLAUDE.md`, `.gitignore`, `.github/`, `bench/`,
+  `shared/`, `structured/` and `scripts/`.
+- **`shared/` and `structured/` are shared source**, kept once here and
+  shipped inside each package that lists them in its `package.json`
+  (`"sveltekit-i18n": { "sources": ["shared", "structured"] }`).
+  `scripts/sync.mjs` copies each directory a package lists into its `src/`,
+  replacing what is there; the package's `prepare` (so `npm ci` and
+  `npm install`), `prebuild`, `predev`, `pretypecheck` and `prelint` scripts run it, as
+  `npm run sync`, and `pretest` runs it through the build. Like `bench/`, it
+  is plain JavaScript that imports nothing but Node's own modules, and
+  nothing type-checks or lints it. The copies are gitignored. `svelte-package`
+  ships them in `dist/` as the package's own modules, and the package's
+  ESLint, `tsc` and `svelte-check` read them in `src/`, where a module of the
+  root resolves `svelte` and the core from the package's install and
+  `structured/` imports `shared/` as its sibling. Edit the root, never a
+  copy, which the next sync replaces: `npm run lint` fixes the copy only, so
+  carry a fix it makes over to the root. `npm run dev` syncs once, as it starts, and does not
+  watch the root: after a change there, run `npm run sync` in the package,
+  and the watch rebuilds from the new copy. A `family.spec.ts` reads the
+  packages beside its own from their source, as their last sync left it.
 - **`bench/` is the shared benchmark** (base's §4, step 3), run from a
   package directory as `npm run bench`, or `npm run bench -- --compare <dir>`
   against the same package checked out and installed at `<dir>`. `run.mjs`
@@ -78,7 +100,9 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   one and drops out, and a row that reaches its bound fails the project after
   the rows are written. `bench-extension-<package>.yml`
   runs it on every pull request that changes the package's source, manifest,
-  lockfile, `tsconfig.json` or `bench/`, or the shared `bench/`, through the
+  lockfile, `tsconfig.json` or `bench/`, or the shared `bench/`, and, for a
+  package that lists shared sources, a directory of the root it lists or
+  `scripts/`, through the
   reusable `bench.yml`, and posts the table as a comment per package with
   `GITHUB_TOKEN`. A project of the branch that fails fails the job; so does
   the comparison — a count that grew, a row gone missing, a project of the
@@ -192,13 +216,9 @@ workflow.
   anywhere but first; `extension-slate`, `extension-portable-text`,
   `extension-prosemirror` and `extension-contentful` without
   `match` take the keys whose value is a document of their own shape, so
-  they stand anywhere. What they render with lives in
-  each package's `src/shared/`, byte for byte the same, which
-  `tests/specs/shared.spec.ts` of `extension-markdown`, of
-  `extension-slate`, of `extension-portable-text`, of
-  `extension-prosemirror` and of `extension-contentful` check against
-  `extension-html`'s; a change to one copy is made to all six in the same
-  commit. `<T>`'s props take the keys of the
+  they stand anywhere. What they render with lives once, in the root's
+  `shared/`, which each of the six ships as its `src/shared/`. `<T>`'s props
+  take the keys of the
   instance's schema and, for the registered schema, the keys of
   `SvelteKitI18n.Register['documents']`, which the core does not read; a
   type test of that registration is a program of its own
@@ -217,7 +237,7 @@ workflow.
   composes it with `extension-html` and `extension-markdown` from their
   source, so the suite needs their installs beside its own (`npm ci` in both,
   as its job of `tests.yml` runs).
-- What of that reads no field of Slate lives in `src/structured/`: the
+- What of that reads no field of Slate lives in the root's `structured/`: the
   render, the nesting check, the search through the locales, the detector and
   the composition with `T`, driven by a `Structure` a format states — its
   name, `leavesOf`, `read`, which turns a document into elements, text leaves
@@ -241,11 +261,8 @@ workflow.
   marks, so it ends no run of another, and, where a structure's marks merge,
   makes it once for the leaves next to each other that hold it.
   `extension-slate`, `extension-portable-text`, `extension-prosemirror` and
-  `extension-contentful` each hold a copy, byte for byte the same, which
-  `tests/specs/structured.spec.ts` of `extension-portable-text`, of
-  `extension-prosemirror` and of `extension-contentful` check against
-  `extension-slate`'s; a change to one copy is made to all four in the same
-  commit. It also holds the shape of
+  `extension-contentful` each ship it as their `src/structured/`, beside
+  `src/shared/`, which it imports. It also holds the shape of
   each structured format (`shapes.ts`), so a format leaves another's
   documents alone — Slate takes no value Portable Text's shape accepts, a
   ProseMirror and a Contentful document are objects where the other two are

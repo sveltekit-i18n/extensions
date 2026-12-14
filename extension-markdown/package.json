@@ -13,18 +13,29 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "sync": "node ../scripts/sync.mjs",
+    "prepare": "npm run sync",
+    "predev": "npm run sync",
     "dev": "svelte-package -i src -o dist -w",
+    "pretypecheck": "npm run sync",
     "typecheck": "tsc --noEmit -p tsconfig.json && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "pretest": "npm run build && npm run typecheck",
     "test": "vitest run",
     "bench": "node ../bench/run.mjs",
+    "prebuild": "npm run sync",
     "build": "svelte-package -i src -o dist",
     "prepublishOnly": "npm run build",
+    "prelint": "npm run sync",
     "lint": "eslint --fix ."
   },
   "files": [
     "dist"
   ],
+  "sveltekit-i18n": {
+    "sources": [
+      "shared"
+    ]
+  },
   "sideEffects": false,
   "repository": {
     "type": "git",

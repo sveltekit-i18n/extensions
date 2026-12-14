@@ -10,6 +10,9 @@ on:
       - extension-slate/package-lock.json
       - extension-slate/tsconfig.json
       - bench/**
+      - shared/**
+      - structured/**
+      - scripts/**
       - .github/workflows/bench-extension-slate.yml
       - .github/workflows/bench.yml
 

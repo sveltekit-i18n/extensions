@@ -10,6 +10,8 @@ on:
       - extension-html/package-lock.json
       - extension-html/tsconfig.json
       - bench/**
+      - shared/**
+      - scripts/**
       - .github/workflows/bench-extension-html.yml
       - .github/workflows/bench.yml
 

@@ -9,9 +9,10 @@ on:
       - extension-contentful/package.json
       - extension-contentful/package-lock.json
       - extension-contentful/tsconfig.json
-      # The package's `src/structured/` is a copy of this one.
-      - extension-slate/src/structured/**
       - bench/**
+      - shared/**
+      - structured/**
+      - scripts/**
       - .github/workflows/bench-extension-contentful.yml
       - .github/workflows/bench.yml
 

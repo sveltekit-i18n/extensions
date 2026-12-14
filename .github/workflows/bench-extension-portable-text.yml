@@ -9,9 +9,10 @@ on:
       - extension-portable-text/package.json
       - extension-portable-text/package-lock.json
       - extension-portable-text/tsconfig.json
-      # The package's `src/structured/` is a copy of this one.
-      - extension-slate/src/structured/**
       - bench/**
+      - shared/**
+      - structured/**
+      - scripts/**
       - .github/workflows/bench-extension-portable-text.yml
       - .github/workflows/bench.yml
 
