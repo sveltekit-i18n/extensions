@@ -5,7 +5,7 @@ import type { Takes } from './match.js';
 
 /**
  * Where a `T` lists the formats it renders with, so that a format another
- * copy of either package adds composes with it. The version is a contract
+ * copy of a format extension adds composes with it. The version is a contract
  * between those copies: it changes whenever `Format` does.
  */
 const FORMATS = Symbol.for('sveltekit-i18n.extension.T@1');
@@ -22,7 +22,7 @@ const isFormat = (value: unknown) => typeof value === 'object' && value !== null
   && typeof (value as Partial<Format>).takes === 'function'
   && typeof (value as Partial<Format>).render === 'function';
 
-/** The formats `T` renders with, or `undefined` for a `T` no copy of either package made. */
+/** The formats `T` renders with, or `undefined` for a `T` no copy of a format extension made. */
 const formatsOf = (T: unknown): readonly Format[] | undefined => {
   const formats: unknown = typeof T === 'function' ? (T as { [FORMATS]?: unknown })[FORMATS] : undefined;
 
@@ -49,7 +49,7 @@ const wrap = (render: Component<any>, i18n: object, name: 'options' | 'formats',
  * more ask the formats from the last to the first which takes the message,
  * and the first renders one none takes. A format without `takes` takes every
  * message, so it throws anywhere but first, where it would leave the formats
- * before it none. A `T` no copy of either package made throws, as the two
+ * before it none. A `T` no copy of a format extension made throws, as the two
  * would render one message two ways.
  */
 export const withT = <I extends object, P extends Record<string, any>>(name: string, i18n: I, render: Component<any>, options: unknown, takes: Takes | undefined) => {
@@ -57,7 +57,7 @@ export const withT = <I extends object, P extends Record<string, any>>(name: str
   const prior = current === undefined ? [] : formatsOf(current);
 
   if (prior === undefined) {
-    throw new TypeError(`${name}() adds \`T\` to an instance whose \`T\` it cannot render with: another extension added it, or a version of extension-html or extension-markdown that does not compose. Update both packages to versions that compose.`);
+    throw new TypeError(`${name}() adds \`T\` to an instance whose \`T\` it cannot render with: another extension added it, or a format extension at a version that does not compose. Update the format extensions to versions that compose.`);
   }
 
   const at = prior.findIndex((entry) => entry.name === name);
