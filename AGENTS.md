@@ -110,8 +110,8 @@ each member is `undefined` on `extension-stores`' output, whose `Output` types
 it so, and absent from `extension-typed-access`' output and its types, which
 read the core's own members — so a declaration never names a member the
 consumer's core lacks.
-`extension-html` and `extension-markdown` use nothing of 3.1 and take the
-parsers' range, `^3.0.0 || ^3.1.0-next.0`. `npm install` inside a package is the whole setup.
+`extension-html` and `extension-markdown` read the core's `Matcher` type,
+which base 3.5 adds, and take `^3.5.0`. `npm install` inside a package is the whole setup.
 
 `extension-typed-access` also tests its composition with `extension-stores`
 (`[typedAccess, stores]`), against the published stores its lockfile holds.
@@ -179,11 +179,7 @@ workflow.
   type test of that registration is a program of its own
   (`tests/types/documents/`), outside `typecheck` and ESLint, and so is
   the probe `cost.spec.ts` counts a document key's cost in, once per
-  registration (`cost.small.d.ts`, `cost.large.d.ts`). A 3.0 core declares no
-  registry, so both declare it themselves, and `tests/specs/core.spec.ts`
-  compiles the shipped declarations (`tests/types/core-3.0/`) at
-  `skipLibCheck: false` against that core, the aliased devDependency
-  `@sveltekit-i18n/base-3.0`.
+  registration (`cost.small.d.ts`, `cost.large.d.ts`).
 - Memoize per instance (`WeakMap`) so double application is harmless.
 - Extension packages must not break when applied directly
   (`extension(new I18n(config))`) — tests call them that way.

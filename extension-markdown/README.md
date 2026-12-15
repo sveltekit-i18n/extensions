@@ -8,7 +8,7 @@ Renders the Markdown a translation carries — `Read [the docs](/docs)` — as e
 npm i -D @sveltekit-i18n/base @sveltekit-i18n/extension-markdown
 ```
 
-With [`sveltekit-i18n`](https://github.com/sveltekit-i18n/lib), install the extension alone — the core comes with it — and import `I18n` from `sveltekit-i18n` where a snippet here imports it from `@sveltekit-i18n/base`, so the instance gets its parser:
+It needs base 3.5 or newer, which [`sveltekit-i18n`](https://github.com/sveltekit-i18n/lib) carries from 3.6.0. With `sveltekit-i18n`, install the extension alone — the core comes with it — and import `I18n` from `sveltekit-i18n` where a snippet here imports it from `@sveltekit-i18n/base`, so the instance gets its parser:
 
 ```sh
 npm i -D @sveltekit-i18n/extension-markdown
@@ -215,7 +215,7 @@ Put the other way round, `markdown` throws at construction, and its output type 
 
 ## With SvelteKit
 
-Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#sveltekit) wires (base 3.1 or newer), and `data.i18n`, `use()` and `get()` carry `T`. With `sveltekit-i18n` 3.1 or newer, import `defineI18n` from `sveltekit-i18n/kit` instead. The server renders the elements, and the browser hydrates them.
+Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#sveltekit) wires, and `data.i18n`, `use()` and `get()` carry `T`. With `sveltekit-i18n`, import `defineI18n` from `sveltekit-i18n/kit` instead. The server renders the elements, and the browser hydrates them.
 
 ## Size
 
