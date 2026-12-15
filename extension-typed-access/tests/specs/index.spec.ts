@@ -15,7 +15,7 @@ import { track } from '../effects.svelte';
 // The fixture carries no schema: the runtime is exercised untyped, the types in types.spec.ts.
 const make = () => typedAccess(new I18n(CONFIG)) as any;
 
-const METHODS = ['loadTranslations', 'preload', 'loadNamespace', 'setLocale', 'setRoute', 'loadConfig', 'addTranslations', 'invalidate', 'snapshot', 'hydrate', 'destroy'] as const;
+const METHODS = ['loadTranslations', 'preload', 'fallbackLocales', 'loadNamespace', 'setLocale', 'setRoute', 'loadConfig', 'addTranslations', 'invalidate', 'snapshot', 'hydrate', 'destroy'] as const;
 
 describe('the tree', () => {
   it('forwards a call to t with the dotted path and the params as given', () => {
@@ -169,6 +169,7 @@ describe('the surface', () => {
 
     expect('preload' in out.instance).toBe(false);
     expect('preload' in out).toBe(false);
+    expect('fallbackLocales' in out).toBe(false);
     expect(typeof out.loadNamespace).toBe('function');
   });
 
