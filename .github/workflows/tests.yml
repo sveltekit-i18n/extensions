@@ -2,7 +2,16 @@ name: Tests
 
 on:
   workflow_call:
+    inputs:
+      # The package a release tests; every package when left out.
+      package:
+        type: string
+        required: false
   workflow_dispatch:
+    inputs:
+      package:
+        type: string
+        required: false
   pull_request:
     types: [opened,reopened,synchronize]
   push:
@@ -11,6 +20,7 @@ on:
 
 jobs:
   extension-stores:
+    if: ${{ !inputs.package || inputs.package == 'extension-stores' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -47,6 +57,7 @@ jobs:
           tests: true
 
   extension-html:
+    if: ${{ !inputs.package || inputs.package == 'extension-html' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -83,6 +94,7 @@ jobs:
           tests: true
 
   extension-markdown:
+    if: ${{ !inputs.package || inputs.package == 'extension-markdown' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -119,6 +131,7 @@ jobs:
           tests: true
 
   extension-slate:
+    if: ${{ !inputs.package || inputs.package == 'extension-slate' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -165,6 +178,7 @@ jobs:
           tests: true
 
   extension-portable-text:
+    if: ${{ !inputs.package || inputs.package == 'extension-portable-text' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -215,6 +229,7 @@ jobs:
           tests: true
 
   extension-prosemirror:
+    if: ${{ !inputs.package || inputs.package == 'extension-prosemirror' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -269,6 +284,7 @@ jobs:
           tests: true
 
   extension-contentful:
+    if: ${{ !inputs.package || inputs.package == 'extension-contentful' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -327,6 +343,7 @@ jobs:
           tests: true
 
   extension-typed-access:
+    if: ${{ !inputs.package || inputs.package == 'extension-typed-access' }}
     runs-on: ${{ matrix.os }}
     strategy:
       # A cancelled leg, as a busy macOS runner pool leaves one, must not
@@ -366,7 +383,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [extension-stores, extension-html, extension-markdown, extension-slate, extension-portable-text, extension-prosemirror, extension-contentful, extension-typed-access]
+        package: ${{ inputs.package && fromJSON(format('["{0}"]', inputs.package)) || fromJSON('["extension-stores", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text", "extension-prosemirror", "extension-contentful", "extension-typed-access"]') }}
     defaults:
       run:
         working-directory: ${{ matrix.package }}
