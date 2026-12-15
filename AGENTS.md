@@ -196,10 +196,12 @@ the family brings, and each of its links resolves.
 configures only for a package that exists: a new package's first version is
 published by hand (`npm publish --tag next` from its directory), its trusted
 publisher is then set to `publish.yml`, and every later release runs the
-workflow. It tests the package it releases first, through the `package`
-input of `tests.yml`, and no other: the pull request and the push to
-`master` ran every package on the commit already, and each run of all of
-them takes 8 of the organization's few macOS runners.
+workflow. It tests first, through the `package` input of `tests.yml`, the
+package it releases and every package whose suite imports that package's
+source — the `family.spec.ts` of `extension-slate`, `-portable-text`,
+`-prosemirror` and `-contentful` imports `extension-html`, `-markdown` and
+each of those four listed before its own — and no other, since each run of
+all of them takes 8 of the organization's few macOS runners.
 
 ## Extension contract you must respect
 
