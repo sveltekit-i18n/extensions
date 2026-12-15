@@ -925,6 +925,15 @@ describe('nesting', () => {
     });
   });
 
+  it('ends an open item by an item inside it past a `div`, as a browser does, but not past an element that bounds its search', () => {
+    const ended = once([item('a'), item('b', 2)], { components: { bullet: 'div' } });
+    const bounded = once([item('a'), item('b', 2)], { components: { bullet: 'section' } });
+
+    expect(ended.html).toBe('a\nb');
+    expect(ended.reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
+    expect(bounded).toEqual({ html: '<section><li>a<section><li>b</li></section></li></section>', reports: [] });
+  });
+
   it('renders the text of blocks on lines of their own, and of spans as it runs', () => {
     const { html } = once([block(span('Hello'), span(' you', ['strong', 'code'])), item('c'), item('d')], { components: { code: 'div' } });
 

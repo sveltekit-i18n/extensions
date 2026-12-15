@@ -2,7 +2,7 @@ import { isAllowedUrl, VOID_ELEMENTS, withoutBidi } from '../shared/markup.js';
 import type { Resolved } from '../shared/resolve.js';
 import type { Entry, Rendered } from '../shared/types.js';
 import type { Mapping, Mappings, Mark, Part, Piece, Report } from './types.js';
-import { BLOCK_ELEMENTS, ENDS_PARENT, FLOW_ELEMENTS, isAllowedAttribute, NOT_NESTED, URL_PROPS, URL_SCHEMES } from './vocabulary.js';
+import { BLOCK_ELEMENTS, ENDS_ITEM, FLOW_ELEMENTS, isAllowedAttribute, ITEM_SEARCH_PASSES, NOT_NESTED, URL_PROPS, URL_SCHEMES } from './vocabulary.js';
 
 type Dropped = Pick<Report, 'code' | 'node' | 'attribute'>;
 
@@ -337,9 +337,10 @@ export const textOf = (nodes: Rendered[], defaults: Record<string, Entry>): stri
  * Whether the markup the server renders of `nodes` parses back into them, as
  * hydration needs, by a rule of the package's own: no block element inside a
  * `<p>` or an inline element, no link, button or form inside one of its own
- * kind, and no list item or description item directly inside one it would end.
+ * kind, and no list item or description item inside one it would end, with
+ * nothing between them that bounds the parser's search for an open item.
  */
-export const nests = (nodes: Rendered[], defaults: Record<string, Entry>, inline = false, within: readonly string[] = [], parent?: string): boolean => nodes.every((node) => {
+export const nests = (nodes: Rendered[], defaults: Record<string, Entry>, inline = false, within: readonly string[] = [], open: readonly string[] = []): boolean => nodes.every((node) => {
   if (typeof node === 'string') return true;
 
   const element = elementOf(node, defaults);
@@ -348,7 +349,9 @@ export const nests = (nodes: Rendered[], defaults: Record<string, Entry>, inline
   if (element === undefined) return nests(node.children, defaults, inline, within);
   if (inline && BLOCK_ELEMENTS.includes(element)) return false;
   if (within.includes(element)) return false;
-  if (parent !== undefined && Object.hasOwn(ENDS_PARENT, element) && ENDS_PARENT[element].includes(parent)) return false;
+  if (Object.hasOwn(ENDS_ITEM, element) && ENDS_ITEM[element].some((item) => open.includes(item))) return false;
 
-  return nests(node.children, defaults, inline || !FLOW_ELEMENTS.includes(element), NOT_NESTED.includes(element) ? [...within, element] : within, element);
+  const items = ITEM_SEARCH_PASSES.includes(element) ? open : Object.hasOwn(ENDS_ITEM, element) ? [element] : [];
+
+  return nests(node.children, defaults, inline || !FLOW_ELEMENTS.includes(element), NOT_NESTED.includes(element) ? [...within, element] : within, items);
 });
