@@ -10,3 +10,7 @@ const piped = new I18n({ parser, extensions: [typedAccess] });
 void output.preload;
 // @ts-expect-error a core without `preload()` has no member to pass through
 void piped.preload;
+// @ts-expect-error a core without `fallbackLocales()` has no member to pass through
+void output.fallbackLocales;
+// @ts-expect-error a core without `fallbackLocales()` has no member to pass through
+void piped.fallbackLocales;
