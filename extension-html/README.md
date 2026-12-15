@@ -184,7 +184,7 @@ A report is made each time the message renders — on the server and again in th
 
 ## Several formats
 
-[`extension-markdown`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown) adds a format to `T` too. With both in the pipe, `T` renders each message with one of them, and `match` says which messages a format takes:
+[`extension-markdown`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown) adds a format to `T` too, and so do [`extension-slate`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-slate), [`extension-portable-text`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text), [`extension-prosemirror`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-prosemirror) and [`extension-contentful`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-contentful). With two of them in the pipe, `T` renders each message with one of them, and `match` says which messages a format takes:
 
 ```ts
 import html from '@sveltekit-i18n/extension-html';
@@ -225,7 +225,7 @@ Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/
 
 ## Size
 
-The markup is parsed with [`parse5`](https://github.com/inikulin/parse5), about 42 kB minified and gzipped with its entity tables — this package's one runtime dependency, and the price of a tree that matches the browser's. With the extension's own code, an app's client bundle grows by about 45 kB gzipped.
+The markup is parsed with [`parse5`](https://github.com/inikulin/parse5), about 42 kB minified and gzipped with its entity tables — this package's one runtime dependency, and the price of a tree that matches the browser's. With the extension's own code, an app's client bundle grows by about 46 kB gzipped.
 
 ## Documentation
 
