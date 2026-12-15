@@ -3,7 +3,8 @@ name: Tests
 on:
   workflow_call:
     inputs:
-      # The package a release tests; every package when left out.
+      # The package a release tests, with every package whose suite imports
+      # its source; every package when left out.
       package:
         type: string
         required: false
@@ -57,7 +58,7 @@ jobs:
       typescript-7: npm run typecheck:shipped
 
   extension-slate:
-    if: ${{ !inputs.package || inputs.package == 'extension-slate' }}
+    if: ${{ !inputs.package || contains(fromJSON('["extension-slate", "extension-html", "extension-markdown"]'), inputs.package) }}
     uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
     with:
       working-directory: extension-slate
@@ -67,7 +68,7 @@ jobs:
       typescript-7: npm run typecheck:shipped
 
   extension-portable-text:
-    if: ${{ !inputs.package || inputs.package == 'extension-portable-text' }}
+    if: ${{ !inputs.package || contains(fromJSON('["extension-portable-text", "extension-html", "extension-markdown", "extension-slate"]'), inputs.package) }}
     uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
     with:
       working-directory: extension-portable-text
@@ -77,7 +78,7 @@ jobs:
       typescript-7: npm run typecheck:shipped
 
   extension-prosemirror:
-    if: ${{ !inputs.package || inputs.package == 'extension-prosemirror' }}
+    if: ${{ !inputs.package || contains(fromJSON('["extension-prosemirror", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text"]'), inputs.package) }}
     uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
     with:
       working-directory: extension-prosemirror
@@ -87,7 +88,7 @@ jobs:
       typescript-7: npm run typecheck:shipped
 
   extension-contentful:
-    if: ${{ !inputs.package || inputs.package == 'extension-contentful' }}
+    if: ${{ !inputs.package || contains(fromJSON('["extension-contentful", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text", "extension-prosemirror"]'), inputs.package) }}
     uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
     with:
       working-directory: extension-contentful
