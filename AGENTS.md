@@ -124,7 +124,7 @@ flat config, Node 22+, `svelte >=5` peer.
 
 `tests.yml` runs each package through the family's matrix, base's reusable
 `matrix.yml`: the suite on Linux on Node 22, 24 and 26, on macOS on Node 24
-and on Windows on Node 26 (on every event but a draft pull request; no Bun
+and on Windows on Node 26 (on a push to `master` and on a release, never on a pull request; no Bun
 or Deno leg), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
 the whole suite runs; 7 ships no compiler API, which `svelte-package`'s
 declarations, ESLint, svelte-check and the in-process programs use, so its
