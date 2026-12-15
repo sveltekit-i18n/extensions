@@ -1,3 +1,5 @@
+[![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # sveltekit-i18n extensions
 
 Official extensions for the [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) `config.extensions` pipe.
@@ -21,6 +23,8 @@ The snippets below import `I18n` from `@sveltekit-i18n/base`. With [`sveltekit-i
 
 ### [@sveltekit-i18n/extension-stores](https://github.com/sveltekit-i18n/extensions/tree/master/extension-stores)
 
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-stores.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-stores)
+
 Replaces the runes-based instance with the Svelte-store surface known from sveltekit-i18n v2 (`$t`, `$locale`, `$loading`, ...), plus pass-through methods and an `instance` escape hatch.
 
 ```sh
@@ -40,6 +44,8 @@ export const { t, locale, loading, loadTranslations } = new I18n({
 See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-stores#readme) for the full output reference and v2 migration notes.
 
 ### [@sveltekit-i18n/extension-html](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html)
+
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-html.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-html)
 
 Adds a `T` component that renders the markup a translation carries as elements and Svelte components — from an allowlist, with URLs gated by scheme and the payload escaped, no `{@html}`.
 
@@ -65,6 +71,8 @@ See the [package README](https://github.com/sveltekit-i18n/extensions/tree/maste
 
 ### [@sveltekit-i18n/extension-markdown](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown)
 
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-markdown.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-markdown)
+
 Adds a `T` component that renders the Markdown a translation carries — CommonMark's inline syntax: emphasis, code, links, images and line breaks — as elements and Svelte components, with URLs gated by scheme and the payload rendered as text, no `{@html}`.
 
 ```sh
@@ -88,6 +96,8 @@ export const i18n = new I18n({
 With `extension-html` beside it, `T` renders each message with one of the two, as `match` routes it. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-markdown#readme) for the syntax, the component map and the parsers it works with.
 
 ### [@sveltekit-i18n/extension-slate](https://github.com/sveltekit-i18n/extensions/tree/master/extension-slate)
+
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-slate.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-slate)
 
 Adds a `T` component that renders the Slate rich-text documents a catalogue holds — the trees a headless CMS such as Strapi delivers — as elements and Svelte components: each text leaf goes through the parser, the element types and marks map to the app's own components, and URLs are gated by scheme, no `{@html}`.
 
@@ -113,6 +123,8 @@ With `extension-html` or `extension-markdown` beside it, `T` renders the keys th
 
 ### [@sveltekit-i18n/extension-portable-text](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text)
 
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-portable-text.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-portable-text)
+
 Adds a `T` component that renders the [Portable Text](https://portabletext.org) documents a catalogue holds — the blocks Sanity delivers — as elements and Svelte components: each span goes through the parser, lists are grouped from their items, the styles, marks and custom types map to the app's own components, and URLs are gated by scheme, no `{@html}`.
 
 ```sh
@@ -136,6 +148,8 @@ export const i18n = new I18n({
 It composes as `extension-slate` does, and beside it too: each of the two takes the documents of its own shape. It also exports `documentsFactory`, the detector [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/typegen) types those keys by. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text#readme) for the vocabulary, the component map and the limits.
 
 ### [@sveltekit-i18n/extension-prosemirror](https://github.com/sveltekit-i18n/extensions/tree/master/extension-prosemirror)
+
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-prosemirror.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-prosemirror)
 
 Adds a `T` component that renders the [ProseMirror](https://prosemirror.net) documents a catalogue holds — the JSON Tiptap returns and the rich text Storyblok delivers — as elements and Svelte components: each text node goes through the parser, adjacent text that shares a mark renders inside one element, the node types and marks outside Tiptap's defaults map to the app's own components, and URLs are gated by scheme, no `{@html}`.
 
@@ -161,6 +175,8 @@ It composes as `extension-slate` does, and beside it and `extension-portable-tex
 
 ### [@sveltekit-i18n/extension-contentful](https://github.com/sveltekit-i18n/extensions/tree/master/extension-contentful)
 
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-contentful.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-contentful)
+
 Adds a `T` component that renders the [Contentful](https://www.contentful.com) Rich Text documents a catalogue holds — the JSON the Content Delivery API returns for a rich text field — as elements and Svelte components: each text node goes through the parser, adjacent text that shares a mark renders inside one element, the references to entries, assets and resources render through the app's own components, which receive the node's `data`, and URLs are gated by scheme, no `{@html}`.
 
 ```sh
@@ -184,6 +200,8 @@ export const i18n = new I18n({
 It composes as `extension-slate` does, and beside it, `extension-portable-text` and `extension-prosemirror` too: each takes the documents of its own shape. It also exports `documentsFactory`, the detector [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/typegen) types those keys by. See the [package README](https://github.com/sveltekit-i18n/extensions/tree/master/extension-contentful#readme) for the vocabulary, the component map, how it differs from Contentful's HTML renderer and the limits.
 
 ### [@sveltekit-i18n/extension-typed-access](https://github.com/sveltekit-i18n/extensions/tree/master/extension-typed-access)
+
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-typed-access.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-typed-access)
 
 Adds typed member access, `t.cart.summary.itemCount({ count: 3 })`, beside `t('cart.summary.itemCount', { count: 3 })`: the tree is typed from the app's schema and every call goes through the instance's own `t`.
 

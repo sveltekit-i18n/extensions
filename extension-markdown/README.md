@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-markdown.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-markdown) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-markdown
 
 Renders the Markdown a translation carries — `Read [the docs](/docs)` — as elements and Svelte components, for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3. No `{@html}`: every element is created by Svelte, from a closed set of nodes.

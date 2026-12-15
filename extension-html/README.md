@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-html.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-html) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-html
 
 Renders the markup a translation carries — `Read <a href="/docs">the docs</a>` — as elements and Svelte components, for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3. No `{@html}`: every element is created by Svelte, from an allowlist.
