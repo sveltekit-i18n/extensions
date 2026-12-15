@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-stores.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-stores) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-stores
 
 A [Svelte store](https://svelte.dev/docs/svelte/stores) consumption mode for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3.

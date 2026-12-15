@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-slate.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-slate) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-slate
 
 Renders the [Slate](https://docs.slatejs.org) rich-text documents a catalogue holds — the trees a headless CMS such as [Strapi](https://docs.strapi.io/cms/features/content-type-builder#rich-text-blocks) delivers for a rich-text field — as elements and Svelte components, for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3. No `{@html}`: every element is created by Svelte, from a map the app controls, and each piece of text goes through the instance's parser.

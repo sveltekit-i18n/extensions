@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-contentful.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-contentful) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-contentful
 
 Renders the [Contentful](https://www.contentful.com) Rich Text documents a catalogue holds — the JSON the [Content Delivery API](https://www.contentful.com/developers/docs/concepts/rich-text/) returns for a rich text field — as elements and Svelte components, for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3. No `{@html}`: every element is created by Svelte, from a map the app controls, and each piece of text goes through the instance's parser.

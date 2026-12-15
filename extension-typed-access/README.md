@@ -1,3 +1,5 @@
+[![npm version](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-typed-access.svg)](https://badge.fury.io/js/@sveltekit-i18n%2Fextension-typed-access) [![Tests](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml/badge.svg)](https://github.com/sveltekit-i18n/extensions/actions/workflows/tests.yml)
+
 # @sveltekit-i18n/extension-typed-access
 
 Typed member access for [`@sveltekit-i18n/base`](https://github.com/sveltekit-i18n/base) v3: `t.cart.summary.itemCount({ count: 3 })` beside `t('cart.summary.itemCount', { count: 3 })`.
