@@ -22,7 +22,6 @@
     "./*.js",
     "./*.ts"
   ],
-  // Programs of their own: a registration would type every instance here,
-  // and the other one reads the build, on another core.
-  "exclude": ["./tests/types/documents", "./tests/types/core-3.0"]
+  // A program of its own: a registration would type every instance here.
+  "exclude": ["./tests/types/documents"]
 }

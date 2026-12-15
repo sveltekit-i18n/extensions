@@ -56,7 +56,7 @@
     "parse5": "^8.0.1"
   },
   "peerDependencies": {
-    "@sveltekit-i18n/base": "^3.0.0 || ^3.1.0-next.0",
+    "@sveltekit-i18n/base": "^3.5.0",
     "svelte": ">=5"
   },
   "devDependencies": {
@@ -64,8 +64,7 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@sveltejs/package": "^2.5.8",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
-    "@sveltekit-i18n/base": "^3.4.1",
-    "@sveltekit-i18n/base-3.0": "npm:@sveltekit-i18n/base@3.0.0",
+    "@sveltekit-i18n/base": "^3.5.0",
     "@sveltekit-i18n/parser-curly": "^3.3.1",
     "@sveltekit-i18n/parser-fluent": "^3.0.0",
     "@sveltekit-i18n/parser-i18next": "^3.0.4",

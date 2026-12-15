@@ -23,15 +23,6 @@ export type Match = Matcher<[key: string, message: string]>;
  */
 export type Rendered = string | { render: string | Component<any>; tag: string; props: Record<string, unknown>; children: Rendered[] };
 
-declare global {
-  // A core before 3.1 declares no registry.
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace SvelteKitI18n {
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface Register {}
-  }
-}
-
 type IsAny<T> = 0 extends 1 & T ? true : false;
 
 type Args<T extends unknown[]> = [] extends T ? { args?: T | undefined } : { args: T };
