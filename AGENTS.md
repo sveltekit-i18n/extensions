@@ -134,8 +134,14 @@ the guard. Its `tests/types/tree/schema.d.ts` is typegen's output, pasted: when 
 `emit`, and before a release of either package, compile that program against
 an artifact typegen's `master` emits.
 
-A release is planned with the rest of the family (base's §4, *Releases*):
-after `base`, before `sveltekit-i18n`. Each package's `README.md` is its npm
+A release is planned with the rest of the family, in the order its
+dependency graph gives (base's §4, *Releases*): after `base` and the parsers,
+which `extension-html` and `extension-markdown` test against;
+`extension-typed-access` after `extension-html` and `extension-stores`; all
+before `sveltekit-i18n`. Before a package's publish, every family package it
+names that the plan released moves to its new version — the range's floor
+and the lockfile — even when the package needs nothing that version brings.
+Each package's `README.md` is its npm
 page, so it describes the version being published, leaves out nothing it or
 the family brings, and each of its links resolves.
 
