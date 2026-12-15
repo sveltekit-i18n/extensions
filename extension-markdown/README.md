@@ -201,7 +201,7 @@ Here every key under `docs.` and the key `legal.terms` render as Markdown, and e
 - **The choice is made per render**, and follows the key, the locale and the translations as the rest of `<T>` does: a predicate that reads the message moves a key to another format once a translation or the locale changes.
 - **One format** renders as it does alone: its `match` is checked as the extension is built, and never evaluated.
 - **The map.** Each format's `components` option is its own. The `components` prop takes one map of the entries of every format, typed as both maps together; each format reads the names it renders — `extension-html` every tag a message uses, `extension-markdown` its nodes — so an entry under a node's name, such as `strong`, `code` or `link`, applies to that node and to a tag of that name alike.
-- **Versions.** Both packages compose only at versions that do: with one that does not, construction throws. When the copy applied second composes, its error says to update both; an older one applied second says to use one of the two, and updating both is the fix all the same. An `extension-html` older than 3.0.3 does not check: after `markdown`, it replaces its `T` without a word.
+- **Versions.** Both packages compose only at versions that do: with one that does not, construction throws. When the copy applied second composes, its error says to update the format extensions; an older one applied second says to use one of the two, and updating both is the fix all the same. An `extension-html` older than 3.0.3 does not check: after `markdown`, it replaces its `T` without a word.
 
 ## Other extensions
 

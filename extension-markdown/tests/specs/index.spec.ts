@@ -543,7 +543,7 @@ describe('composition', () => {
       T: Object.defineProperty(() => undefined, FORMATS, { value }),
     }));
 
-    expect(shaped(Object.freeze([{ name: 'x' }]))).toThrow(/update both packages/i);
+    expect(shaped(Object.freeze([{ name: 'x' }]))).toThrow(/update the format extensions to versions that compose/i);
     expect(shaped(Object.freeze([]))).toThrow(TypeError);
     expect(shaped([entry('x')])).toThrow(TypeError);
     expect(shaped(Object.freeze([entry('markdown')]))).not.toThrow();

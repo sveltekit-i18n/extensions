@@ -834,6 +834,13 @@ describe('composition', () => {
     expect(shown(i18n, { key: 'missing' })).toBe('<span data-format="html">missing</span>');
   });
 
+  it('refuses a `T` whose registry holds something else, naming no format but its own', () => {
+    const build = () => pipe([foreign([{ name: 'x' } as never]), slate({ onReport: null })]);
+
+    expect(build).toThrow(/update the format extensions to versions that compose/i);
+    expect(build).not.toThrow(/extension-html or extension-markdown/);
+  });
+
   it('refuses a `match` that is no list, or holds an entry that is no matcher', () => {
     expect(() => slate({ onReport: null, match: 'article' as never })).toThrow(TypeError);
     expect(() => slate({ onReport: null, match: [1] as never })).toThrow(/slate's `match`/);
