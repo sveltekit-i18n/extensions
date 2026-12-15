@@ -178,7 +178,7 @@ A report is made each time the message renders — on the server and again in th
 
 ## Several formats
 
-[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html) adds a format to `T` too. With both in the pipe, `T` renders each message with one of them, and `match` says which messages a format takes:
+[`extension-html`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-html) adds a format to `T` too, and so do [`extension-slate`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-slate), [`extension-portable-text`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-portable-text), [`extension-prosemirror`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-prosemirror) and [`extension-contentful`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-contentful). With two of them in the pipe, `T` renders each message with one of them, and `match` says which messages a format takes:
 
 ```ts
 import html from '@sveltekit-i18n/extension-html';
@@ -219,7 +219,7 @@ Put the extension in the config [`@sveltekit-i18n/base/kit`](https://github.com/
 
 ## Size
 
-The parser is this package's own, linear in the length of a message, crafted ones included. Its one runtime dependency is [`character-entities`](https://github.com/wooorm/character-entities), the names of HTML's references, about 12 kB minified and gzipped. With the extension's own code, an app's client bundle grows by about 17 kB gzipped.
+The parser is this package's own, linear in the length of a message, crafted ones included. Its one runtime dependency is [`character-entities`](https://github.com/wooorm/character-entities), the names of HTML's references, about 12 kB minified and gzipped. With the extension's own code, an app's client bundle grows by about 18 kB gzipped.
 
 ## Documentation
 
