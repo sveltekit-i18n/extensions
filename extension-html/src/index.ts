@@ -7,7 +7,7 @@ import { takesOf } from './shared/match.js';
 import type { Options, Props, WithHtml, WithT } from './types.js';
 
 export { BLOCK_ELEMENTS } from './elements.js';
-export type { Components, Entry, Match, Options, Props, Report, WithHtml, WithT } from './types.js';
+export type { Components, Entry, Layer, Match, Options, Props, Report, WithHtml, WithT } from './types.js';
 
 type AnyI18n = I18n<any, any, any, any>;
 
