@@ -649,6 +649,29 @@ describe('nesting', () => {
     });
   });
 
+  it('ends an open item by an item inside it past a `div`, as a browser does, but not past an element that bounds its search', () => {
+    const document = [{ type: 'list', children: [{ type: 'list-item', children: [text('a'), { type: 'list', children: [{ type: 'list-item', children: [text('b')] }] }] }] }];
+    const ended = once(document, { components: { 'list-unordered': 'div' } });
+    const bounded = once(document, { components: { 'list-unordered': 'section' } });
+
+    expect(ended.html).toBe('a\nb');
+    expect(ended.reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
+    expect(bounded).toEqual({ html: '<section><li>a<section><li>b</li></section></li></section>', reports: [] });
+  });
+
+  it('ends an open item by an item of either description kind, past a `dialog` too, and keeps no item open past a new one', () => {
+    const item = (...children: unknown[]) => ({ type: 'list-item', children });
+    const description = once([{ type: 'list', children: [item(text('a'), { type: 'quote', children: [paragraph(text('b'))] })] }], { components: { 'list-item': 'dd', quote: 'div', paragraph: 'dt' } });
+    const dialog = once([{ type: 'list', children: [item(text('a'), { type: 'quote', children: [item(text('b'))] })] }], { components: { quote: 'dialog' } });
+    const section = once([{ type: 'list', children: [item(text('a'), { type: 'quote', children: [item(text('b'))] })] }], { components: { quote: 'section' } });
+    const reopened = once([{ type: 'quote', children: [item(text('a'), { type: 'heading', level: 2, children: [paragraph(text('b'))] })] }], { components: { quote: 'dd', heading2: 'div', paragraph: 'dt' } });
+
+    expect(description.reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
+    expect(dialog.reports.map(({ code }) => code)).toEqual(['nesting-invalid']);
+    expect(section).toEqual({ html: '<ul><li>a<section><li>b</li></section></li></ul>', reports: [] });
+    expect(reopened).toEqual({ html: '<dd><li>a<div><dt>b</dt></div></li></dd>', reports: [] });
+  });
+
   it('renders the text of block siblings on lines of their own, and of inline ones as it runs', () => {
     const list = { type: 'list', children: [{ type: 'list-item', children: [text('c')] }, { type: 'list-item', children: [text('d')] }] };
     const { html } = once([

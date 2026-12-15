@@ -42,9 +42,17 @@ export const FLOW_ELEMENTS = [
 /** The elements a browser never parses inside one of their own kind. */
 export const NOT_NESTED = ['a', 'button', 'form'];
 
-/** The elements whose start ends an open parent of the kinds listed. */
-export const ENDS_PARENT: Record<string, string[]> = {
+/** The items whose start ends an open item of the kinds listed, past the elements of `ITEM_SEARCH_PASSES` alone. */
+export const ENDS_ITEM: Record<string, string[]> = {
   li: ['li'],
   dd: ['dd', 'dt'],
   dt: ['dd', 'dt'],
 };
+
+/**
+ * The flow elements an item's start looks past for an open item to end. The
+ * parser looks past every element outside its special category and past
+ * `address`, `div` and `p`; an item inside any of those that is not a flow
+ * element is refused as a block in inline content before this is read.
+ */
+export const ITEM_SEARCH_PASSES = ['dialog', 'div'];
