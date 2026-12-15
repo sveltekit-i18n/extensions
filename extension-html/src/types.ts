@@ -2,7 +2,7 @@ import type { Extension, I18n } from '@sveltekit-i18n/base';
 
 import type { Entry, Layer, Match, Prior, Props as PropsOf, WithT as WithTOf } from './shared/types.js';
 
-export type { Entry, Match };
+export type { Entry, Layer, Match };
 
 type AnyI18n = I18n<any, any, any, any>;
 
