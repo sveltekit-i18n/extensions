@@ -125,8 +125,10 @@ flat config, Node 22+, `svelte >=5` peer.
 `tests.yml` runs each package through the family's matrix, base's reusable
 `matrix.yml`: the suite on Linux on Node 22, 24 and 26 (no Bun or Deno leg), a
 smoke test on macOS and on Windows on Node 24, the build and the package's
-`tests/specs/index.spec.ts` (on a push to `master` and on a release, never
-on a pull request, the macOS jobs one at a time per repository), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
+`tests/specs/index.spec.ts` (on a push to `master`, from `platforms.yml`, so
+a macOS job GitHub finds no runner for leaves the `Tests` badge alone, and on
+a release, never on a pull request, the macOS jobs one at a time per
+repository), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
 the whole suite runs; 7 ships no compiler API, which `svelte-package`'s
 declarations, ESLint, svelte-check and the in-process programs use, so its
 leg builds on the lockfile's TypeScript first and runs only what calls the
