@@ -1,6 +1,6 @@
 {
   "name": "@sveltekit-i18n/extension-portable-text",
-  "version": "3.0.0-next.0",
+  "version": "3.0.0",
   "description": "Renders Portable Text documents kept in translations as Svelte components, for @sveltekit-i18n/base.",
   "type": "module",
   "types": "./dist/index.d.ts",
