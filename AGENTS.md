@@ -123,13 +123,14 @@ TypeScript ESM (`"type": "module"`, `strict`), npm with `package-lock.json`,
 flat config, Node 22+, `svelte >=5` peer.
 
 `tests.yml` runs each package through the family's matrix, base's reusable
-`matrix.yml`: the suite on Linux on Node 22, 24 and 26, on macOS on Node 24
-and on Windows on Node 26 (on a push to `master` and on a release, never on a pull request; no Bun
-or Deno leg), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
+`matrix.yml`: the suite on Linux on Node 22, 24 and 26 (no Bun or Deno leg), a
+smoke test on macOS and on Windows on Node 24, the build and the package's
+`tests/specs/index.spec.ts` (on a push to `master` and on a release, never
+on a pull request, the macOS jobs one at a time per repository), and on TypeScript 6 and 7 beside the lockfile's, on Linux. On 6
 the whole suite runs; 7 ships no compiler API, which `svelte-package`'s
 declarations, ESLint, svelte-check and the in-process programs use, so its
 leg builds on the lockfile's TypeScript first and runs only what calls the
-`tsc` binary — on Linux, and on Windows after the suite. Every package's
+`tsc` binary, on Linux. Every package's
 `npm test` and that leg compile its shipped declarations as a consumer's
 program does (`npm run typecheck:shipped`: `tests/types/shipped/`, importing
 the package by its name through `exports`, at `skipLibCheck: false`), a
@@ -200,8 +201,9 @@ workflow. It tests first, through the `package` input of `tests.yml`, the
 package it releases and every package whose suite imports that package's
 source — the `family.spec.ts` of `extension-slate`, `-portable-text`,
 `-prosemirror` and `-contentful` imports `extension-html`, `-markdown` and
-each of those four listed before its own — and no other, since each run of
-all of them takes 8 of the organization's few macOS runners.
+each of those four listed before its own — and no other, since each package adds a
+macOS job to the repository's queue, the organization's few macOS runners
+being shared by the family.
 
 ## Extension contract you must respect
 
