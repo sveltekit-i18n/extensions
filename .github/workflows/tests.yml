@@ -20,7 +20,8 @@ on:
       - master
 
 # The legs are the family's matrix, described once in base's `matrix.yml`,
-# run per package. TypeScript 7 ships no compiler API, which the build,
+# run per package; the smoke test on macOS and Windows runs its index spec.
+# TypeScript 7 ships no compiler API, which the build,
 # ESLint, svelte-check and the programs the specs compile in process use, so
 # its leg runs only what runs the `tsc` binary: the specs that do, and
 # extension-stores' typecheck, which no compiler API types reach, and every
@@ -36,6 +37,7 @@ jobs:
     with:
       working-directory: extension-stores
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm run test
       typescript-7: npm run typecheck && npm run typecheck:shipped && npx vitest run tests/specs/programs.spec.ts
 
@@ -45,6 +47,7 @@ jobs:
     with:
       working-directory: extension-html
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -54,6 +57,7 @@ jobs:
     with:
       working-directory: extension-markdown
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -64,6 +68,7 @@ jobs:
       working-directory: extension-slate
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -74,6 +79,7 @@ jobs:
       working-directory: extension-portable-text
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -84,6 +90,7 @@ jobs:
       working-directory: extension-prosemirror
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -94,6 +101,7 @@ jobs:
       working-directory: extension-contentful
       setup: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm ci --prefix ../extension-html && npm ci --prefix ../extension-markdown && npm ci --prefix ../extension-slate && npm ci --prefix ../extension-portable-text && npm ci --prefix ../extension-prosemirror && npm run test
       typescript-7: npm run typecheck:shipped
 
@@ -103,5 +111,6 @@ jobs:
     with:
       working-directory: extension-typed-access
       test: npm run test
+      smoke: npx vitest run tests/specs/index.spec.ts
       typescript-6: npm run test
       typescript-7: npm run typecheck:shipped && npx vitest run tests/specs/programs.spec.ts
