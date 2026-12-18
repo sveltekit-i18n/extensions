@@ -56,6 +56,25 @@ Reading `t` is reactive wherever the instance's `t` is: `{i18n.t.home.title()}` 
 - **A forgotten call** (`{t.home.title}`) renders the missing-key text of the coercion that ran, such as `home.title.toString`: the server and the client may run different ones inside an interpolated attribute. It is only text while a miss is text: with an object [`fallbackValue`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#fallbackvalue), a forgotten call throws. Markup accepts a function, so `svelte-check` does not catch one; a `string` annotation does.
 - **Nothing is written through the tree:** assigning or deleting a member, `Object.preventExtensions()` or `Object.setPrototypeOf()` throws a `TypeError`, and the instance's `t` stays untouched.
 
+## Scoped nodes
+
+A node of the tree is a typed subtree, so a component that works within one namespace can hold it in a variable:
+
+```ts
+const auth = i18n.t.auth;
+
+auth.signIn();
+auth.errors.invalid({ email });
+// @ts-expect-error a key outside `auth` cannot be reached through it
+auth.home.title();
+```
+
+It is typed from the schema as the member form is, whether the tree comes from the schema or from the levels [`typegen`](https://github.com/sveltekit-i18n/typegen) registers: a key outside the namespace is a type error, and so is calling the node itself unless the namespace is also a key.
+
+The node narrows the keys only. It holds no translations: each call goes to the instance's `t` with the whole dotted key (`auth.signIn()` is `t('auth.signIn')`), which reads the active locale and the tables at the time of the call. So a node held before its namespace loads, or before a locale switch, translates as the instance stands when it is called: what a missing key gives until the namespace loads, the new locale's message after a switch. In markup, a `$derived` or an `$effect`, a call through a held node re-runs on a locale switch as `i18n.t.auth.signIn()` does. Whether the namespace is loaded is a runtime matter, as for the string form: a loader's [`routes`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#loaders), or [`loadNamespace()`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#loadnamespacenamespace-locale) for what an interaction needs.
+
+With [`[typedAccess, stores]`](#pipe-order) a node held off the store's value (`const auth = $t.auth`) calls through the instance the same way. The tree is on `t` alone; a message in an explicit locale is reached through `l`, by its whole key: `i18n.l('cs', 'auth.signIn')`, or `$l('cs', 'auth.signIn')` with the stores.
+
 ## Pipe order
 
 - **`[typedAccess, stores]`** works: [`extension-stores`](https://github.com/sveltekit-i18n/extensions/tree/master/extension-stores) then hands out the tree, `$t.home.title()`.
