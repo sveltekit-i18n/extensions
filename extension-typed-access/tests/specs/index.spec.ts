@@ -445,6 +445,46 @@ describe('reactivity', () => {
     held.destroy();
   });
 
+  it('translates through a node held in a variable as the instance stands at each call', async () => {
+    const loaders = (['en', 'cs'] as const).map((locale) => ({
+      locale,
+      namespace: 'auth',
+      routes: ['/login'],
+      loader: async () => ({ signIn: locale === 'en' ? 'Sign in' : 'Přihlásit' }),
+    }));
+    const out = typedAccess(new I18n({ ...CONFIG, preprocess: 'full', loaders })) as any;
+    // Held before its namespace loads, and before the locale switches.
+    const t = out.t;
+    const auth = t.auth;
+    const signIn = track(() => auth.signIn());
+
+    expect(auth.signIn()).toBe('auth.signIn');
+
+    await out.loadNamespace('auth');
+    flushSync();
+
+    expect(auth.signIn()).toBe('Sign in');
+
+    await out.loadNamespace('auth', 'cs');
+    await out.setLocale('cs');
+    flushSync();
+
+    expect(auth.signIn()).toBe('Přihlásit');
+    expect([...new Set(signIn.values)]).toEqual(['auth.signIn', 'Sign in', 'Přihlásit']);
+    expect(t.auth.signIn()).toBe('Přihlásit');
+
+    signIn.destroy();
+  });
+
+  it('translates through a node held off the stores surface after a switch', async () => {
+    const out = new I18n({ ...CONFIG, extensions: [typedAccess, stores] }) as any;
+    const common = get<any>(out.t).common;
+
+    await out.setLocale('cs');
+
+    expect(common.hi()).toBe('Ahoj');
+  });
+
   it('composes with extension-stores after it', async () => {
     const out = new I18n({ ...CONFIG, extensions: [typedAccess, stores] }) as any;
     const seen: string[] = [];

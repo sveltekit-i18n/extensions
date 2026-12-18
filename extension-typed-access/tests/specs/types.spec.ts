@@ -86,6 +86,25 @@ it('closes the key set', () => () => {
   out.t('common.nope');
 });
 
+it('types a node held in a variable as the subtree under it', () => () => {
+  const common = out.t.common;
+  const fromStores = new I18n({ ...config, extensions: [typedAccess, stores] }).t.get().common;
+
+  common.hi({ name: 'x' });
+  common.bye();
+  fromStores.hi({ name: 'x' });
+  // @ts-expect-error a key outside the namespace
+  common.home();
+  // @ts-expect-error a key outside the namespace
+  fromStores.home();
+  // @ts-expect-error a key under another namespace
+  common.nav.home();
+  // @ts-expect-error a required payload
+  common.hi();
+  // @ts-expect-error the namespace is no key
+  common();
+});
+
 it('leaves the reserved names out at the root and then out everywhere', () => () => {
   expectTypeOf(out.t.name).toEqualTypeOf<string>();
   expectTypeOf(out.t.length).toEqualTypeOf<number>();

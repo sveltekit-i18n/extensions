@@ -55,6 +55,16 @@ generated.t.then.x();
 generated.t.x.constructor();
 grouped.t.zz.extra();
 
+// A node held in a variable is the subtree under it.
+const common = generated.t.common;
+
+common.hi({ name: 'x' });
+common.bye();
+// @ts-expect-error a key outside the namespace
+common.home();
+// @ts-expect-error a required payload
+common.hi();
+
 // The tree typegen registers types every path as the grouping does.
 type Equal<A, B> = (<X>() => X extends A ? 1 : 2) extends (<X>() => X extends B ? 1 : 2) ? true : false;
 type G = Tree<typeof generated.instance>;
