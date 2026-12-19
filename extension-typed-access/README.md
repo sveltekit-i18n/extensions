@@ -73,7 +73,7 @@ It is typed from the schema as the member form is, whether the tree comes from t
 
 The node narrows the keys only. It holds no translations: each call goes to the instance's `t` with the whole dotted key (`auth.signIn()` is `t('auth.signIn')`), which reads the active locale and the tables at the time of the call. So a node held before its namespace loads, or before a locale switch, translates as the instance stands when it is called: what a missing key gives until the namespace loads, the new locale's message after a switch. In markup, a `$derived` or an `$effect`, a call through a held node re-runs on a locale switch as `i18n.t.auth.signIn()` does. Whether the namespace is loaded is a runtime matter, as for the string form: a loader's [`routes`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#loaders), or [`loadNamespace()`](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#loadnamespacenamespace-locale) for what an interaction needs.
 
-With [`[typedAccess, stores]`](#pipe-order) a node held off the store's value (`const auth = $t.auth`) calls through the instance the same way. The tree is on `t` alone; a message in an explicit locale is reached through `l`, by its whole key: `i18n.l('cs', 'auth.signIn')`, or `$l('cs', 'auth.signIn')` with the stores.
+With [`[typedAccess, stores]`](#pipe-order) a node held off the store's value (`const auth = $t.auth`) calls through the instance the same way. The tree is on `t` alone; a message in an explicit locale is reached through `l`, by its whole key (see [Translating in a fixed locale](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#translating-in-a-fixed-locale)): `i18n.l('cs', 'auth.signIn')`, or `$l('cs', 'auth.signIn')` with the stores.
 
 ## Pipe order
 
@@ -95,7 +95,7 @@ A new object, not the instance: the instance's `t` is a `$derived` field and can
 | `instance` | value | The untouched `I18n` instance, as an escape hatch. Its `t` has no tree. |
 | `'~typedAccess'` | type only | Never present at runtime: it counts the outputs of this extension down to the instance, this one included, which lets the types tell an output from another extension's surface over it. Neither read it nor test for it with `in`. |
 
-The rows above are the members of a base 3.3 core. The output forwards whatever members the instance has when the extension runs, own or inherited, so a member a later core adds reaches it without a release of this package. A method is passed through, bound to the instance where its prototype holds it; any other member is read from the instance whenever it is read, and assigned to it where the instance takes the assignment. What every object answers (`constructor`, `toString`, …) stays the output's own.
+The rows above are the members of a base 3.5 core, which base 3.6 keeps. The output forwards whatever members the instance has when the extension runs, own or inherited, so a member a later core adds reaches it without a release of this package. A method is passed through, bound to the instance where its prototype holds it; any other member is read from the instance whenever it is read, and assigned to it where the instance takes the assignment. What every object answers (`constructor`, `toString`, …) stays the output's own.
 
 The output stays typed as an instance, so the `schema`, the locale union and any `Extension.Operator` after this one keep working. Two objects are in circulation: code handed `instance` gets `t` without the tree, and `output instanceof I18n` does not hold.
 
