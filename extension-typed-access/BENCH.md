@@ -1,9 +1,9 @@
 # Benchmark
 
-What `npm run bench` measured on `@sveltekit-i18n/extension-typed-access` 3.0.2, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
+What `npm run bench` measured on `@sveltekit-i18n/extension-typed-access` 3.0.3, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
 
-Node v24.22.3, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
-It runs on @sveltekit-i18n/base 3.5.1, svelte 5.57.1, typescript 5.9.3.
+Node v24.24.0, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
+It runs on @sveltekit-i18n/base 3.6.0, svelte 5.57.1, typescript 5.9.3.
 Dependencies: none.
 
 ## Counts
@@ -52,11 +52,11 @@ Microseconds and milliseconds, of one machine at one time: compare them only wit
 
 | Row | Median | Spread |
 | --- | ---: | --- |
-| t(key) through the output, a key of 3 segments | 0.0468 µs | 0.045 µs to 0.0489 µs |
-| t.a(), a member path of 1 segment | 0.136 µs | 0.132 µs to 0.168 µs |
-| t.a.b.c(), a member path of 3 segments | 0.244 µs | 0.239 µs to 0.254 µs |
-| t.a.b.c.d.e.f(), a member path of 6 segments | 0.462 µs | 0.46 µs to 0.47 µs |
-| typedAccess(instance), a new instance | 0.986 µs | 0.967 µs to 1 µs |
+| t(key) through the output, a key of 3 segments | 0.0496 µs | 0.0491 µs to 0.0526 µs |
+| t.a(), a member path of 1 segment | 0.153 µs | 0.143 µs to 0.177 µs |
+| t.a.b.c(), a member path of 3 segments | 0.283 µs | 0.278 µs to 0.286 µs |
+| t.a.b.c.d.e.f(), a member path of 6 segments | 0.547 µs | 0.543 µs to 0.551 µs |
+| typedAccess(instance), a new instance | 1.1 µs | 1.06 µs to 1.12 µs |
 
 ## Heap
 
