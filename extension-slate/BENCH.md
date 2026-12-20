@@ -1,9 +1,9 @@
 # Benchmark
 
-What `npm run bench` measured on `@sveltekit-i18n/extension-slate` 3.0.0, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
+What `npm run bench` measured on `@sveltekit-i18n/extension-slate` 3.0.1, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
 
-Node v24.22.3, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
-It runs on @sveltekit-i18n/base 3.5.1, svelte 5.56.9, typescript 5.9.3.
+Node v24.24.0, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
+It runs on @sveltekit-i18n/base 3.6.0, svelte 5.62.0, typescript 6.0.3.
 Dependencies: none.
 
 ## Sizes
@@ -12,8 +12,8 @@ Bytes of a browser bundle, the dependencies included and the peers left out: the
 
 | Row | Value |
 | --- | ---: |
-| browser bundle, minified | 18,047 B |
-| browser bundle, minified and gzipped | 6,860 B |
+| browser bundle, minified | 18,345 B |
+| browser bundle, minified and gzipped | 6,868 B |
 
 ## Times
 
@@ -21,14 +21,14 @@ Microseconds and milliseconds, of one machine at one time: compare them only wit
 
 | Row | Median | Spread |
 | --- | ---: | --- |
-| server render of &lt;T&gt;, a paragraph of plain text | 8.23 µs | 7.05 µs to 8.61 µs |
-| server render of &lt;T&gt;, marks, a link and a payload | 17.4 µs | 16.3 µs to 17.9 µs |
-| server render of &lt;T&gt;, a list of 10 items | 51.3 µs | 49.4 µs to 55.2 µs |
-| server render of &lt;T&gt;, a document it drops from and reports | 7.65 µs | 7.41 µs to 8.93 µs |
-| first server render of &lt;T&gt;, a document of 20 elements | 181 µs | 177 µs to 209 µs |
-| first server render of &lt;T&gt;, a document of 200 elements | 2,020 µs | 1,980 µs to 2,040 µs |
-| server render of &lt;T&gt; of two formats, marks, a link and a payload, taken by its shape | 11.9 µs | 11.8 µs to 12 µs |
-| server render of &lt;T&gt; of two formats, marks, a link and a payload, matched by key | 11.6 µs | 11.3 µs to 11.7 µs |
+| server render of &lt;T&gt;, a paragraph of plain text | 7.83 µs | 7.55 µs to 8.22 µs |
+| server render of &lt;T&gt;, marks, a link and a payload | 22.3 µs | 19 µs to 25.8 µs |
+| server render of &lt;T&gt;, a list of 10 items | 42.9 µs | 42.5 µs to 43 µs |
+| server render of &lt;T&gt;, a document it drops from and reports | 13.4 µs | 11.9 µs to 16.9 µs |
+| first server render of &lt;T&gt;, a document of 20 elements | 497 µs | 462 µs to 521 µs |
+| first server render of &lt;T&gt;, a document of 200 elements | 2,550 µs | 2,470 µs to 2,610 µs |
+| server render of &lt;T&gt; of two formats, marks, a link and a payload, taken by its shape | 20.1 µs | 19.3 µs to 27.8 µs |
+| server render of &lt;T&gt; of two formats, marks, a link and a payload, matched by key | 18.5 µs | 18.1 µs to 19.3 µs |
 
 ## Heap
 
