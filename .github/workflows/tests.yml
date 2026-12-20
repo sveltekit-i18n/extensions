@@ -37,7 +37,7 @@ on:
 jobs:
   extension-stores:
     if: ${{ !inputs.package || inputs.package == 'extension-stores' }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-stores
@@ -48,7 +48,7 @@ jobs:
 
   extension-html:
     if: ${{ !inputs.package || inputs.package == 'extension-html' }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-html
@@ -59,7 +59,7 @@ jobs:
 
   extension-markdown:
     if: ${{ !inputs.package || inputs.package == 'extension-markdown' }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-markdown
@@ -70,7 +70,7 @@ jobs:
 
   extension-slate:
     if: ${{ !inputs.package || contains(fromJSON('["extension-slate", "extension-html", "extension-markdown"]'), inputs.package) }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-slate
@@ -82,7 +82,7 @@ jobs:
 
   extension-portable-text:
     if: ${{ !inputs.package || contains(fromJSON('["extension-portable-text", "extension-html", "extension-markdown", "extension-slate"]'), inputs.package) }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-portable-text
@@ -94,7 +94,7 @@ jobs:
 
   extension-prosemirror:
     if: ${{ !inputs.package || contains(fromJSON('["extension-prosemirror", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text"]'), inputs.package) }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-prosemirror
@@ -106,7 +106,7 @@ jobs:
 
   extension-contentful:
     if: ${{ !inputs.package || contains(fromJSON('["extension-contentful", "extension-html", "extension-markdown", "extension-slate", "extension-portable-text", "extension-prosemirror"]'), inputs.package) }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-contentful
@@ -118,7 +118,7 @@ jobs:
 
   extension-typed-access:
     if: ${{ !inputs.package || inputs.package == 'extension-typed-access' }}
-    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@master
+    uses: sveltekit-i18n/base/.github/workflows/matrix.yml@ci/typescript-5.9-leg
     with:
       legs: ${{ inputs.legs || (github.event_name == 'push' && 'linux') || 'all' }}
       working-directory: extension-typed-access
