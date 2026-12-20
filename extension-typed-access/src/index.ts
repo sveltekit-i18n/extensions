@@ -143,8 +143,8 @@ type GeneratedRoot<S, P extends Parser.Params, O, Next, Keys extends keyof S = k
 
 type Build<S, P extends Parser.Params, O, Next = Generated<S>> = IsAny<S> extends true ? unknown
   : [S] extends [never] ? unknown
-    : [Next] extends [never] ? Root<S, P, O, Literals<S> | OpenPrefix<Patterns<S>>, `${OpenPrefix<Patterns<S>>}.${string}`>
-      : GeneratedRoot<S, P, O, Next>;
+  : [Next] extends [never] ? Root<S, P, O, Literals<S> | OpenPrefix<Patterns<S>>, `${OpenPrefix<Patterns<S>>}.${string}`>
+  : GeneratedRoot<S, P, O, Next>;
 
 /**
  * The member tree over an instance's `schema`; nothing without a closed one.
@@ -153,7 +153,7 @@ type Build<S, P extends Parser.Params, O, Next = Generated<S>> = IsAny<S> extend
  */
 export type Tree<I> = I extends I18n<infer P, infer O, infer S, any> ? Build<S, P, O>
   : I extends { t: Translations.TranslationFunction<infer P, infer O, infer S> } ? Build<S, P, O>
-    : unknown;
+  : unknown;
 
 /**
  * The core members of the instance, as it types them (a patched `loadConfig`
@@ -165,7 +165,7 @@ export type Tree<I> = I extends I18n<infer P, infer O, infer S, any> ? Build<S, 
  */
 type Core<I> = IsAny<I> extends true ? AnyI18n
   : I extends I18n<infer P, infer O, infer S, infer L> ? Pick<I, keyof I18n<any, any, any, any>> & I18n<P, O, S, L>
-    : Pick<I, Extract<keyof I, keyof I18n<any, any, any, any> | `__#${string}`>>;
+  : Pick<I, Extract<keyof I, keyof I18n<any, any, any, any> | `__#${string}`>>;
 
 type Same<A, B> = (<X>() => X extends A ? 1 : 2) extends (<X>() => X extends B ? 1 : 2) ? true : false;
 
