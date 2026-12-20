@@ -1,6 +1,6 @@
 {
   "name": "@sveltekit-i18n/extension-prosemirror",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Renders ProseMirror and Tiptap JSON documents kept in translations as Svelte components, for @sveltekit-i18n/base.",
   "type": "module",
   "types": "./dist/index.d.ts",
