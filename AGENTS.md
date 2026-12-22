@@ -63,8 +63,10 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   package directory as `npm run bench`, or `npm run bench -- --compare <dir>`
   against the same package checked out and installed at `<dir>`. `run.mjs`
   and `measure.mjs` are plain JavaScript that import nothing but Node's own
-  modules, so Node runs them as they are and nothing type-checks or lints
-  them — match the conventions by hand; `bench.d.ts` types what a package's
+  modules, but for `compare.ts`, which reads a row against the base: a copy of
+  base's, byte for byte, changed there and tested there. Node runs them as
+  they are, from 22.18 on, which strips the types, and nothing here
+  type-checks or lints them — match the conventions by hand; `bench.d.ts` types what a package's
   modules receive. `run.mjs` builds each tree with its own toolchain and
   starts `measure.mjs` once per project and sample: counts and sizes once per
   side, times and heap in alternating processes. A package measures through
@@ -109,11 +111,10 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   base that failed, though a base over a heap bound is only reported — unless
   the pull request carries that package's `bench-accepted:<package>` label
   (`bench-label.yml` re-runs the job when the label changes). A size that
-  grew, a time whose spread lies wholly above the base's with its median up
-  by 5% or more and heap held whose spread lies 2 B or more above the base's
-  are flagged for review; a
-  spread leaves out the lowest and the highest quarter of a row's samples,
-  rounded down. `publish.yml` writes the package's `BENCH.md` into the
+  grew, a time slower by 5% or more with its whole 99% interval above zero, and
+  heap held whose interval starts 2 B or more above zero are flagged for
+  review; a row whose interval holds zero, or a time whose median moved by less
+  than 3%, reads `within noise`. `publish.yml` writes the package's `BENCH.md` into the
   release commit.
 
 ## Tech stack (per package — same as `base`)
