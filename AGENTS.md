@@ -107,11 +107,12 @@ the [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) ecosystem
   `scripts/`, through the
   reusable `bench.yml`, and posts the table as a comment per package with
   `GITHUB_TOKEN`. A project of the branch that fails fails the job; so does
-  the comparison — a count that grew, a row gone missing, a project of the
+  the comparison — a count that grew, a time slower by more than 10% with its
+  whole 99.9% interval above zero, a row gone missing, a project of the
   base that failed, though a base over a heap bound is only reported — unless
   the pull request carries that package's `bench-accepted:<package>` label
   (`bench-label.yml` re-runs the job when the label changes). A size that
-  grew, a time slower by 5% or more with its whole 99% interval above zero, and
+  grew, any other time slower by 5% or more with its whole 99% interval above zero, and
   heap held whose interval starts 2 B or more above zero are flagged for
   review; a row whose interval holds zero, or a time whose median moved by less
   than 3%, reads `within noise`. `publish.yml` writes the package's `BENCH.md` into the

@@ -16,10 +16,10 @@
 // install, so both trees run beside the same core.
 //
 // It exits with 1 when a project of this tree failed, and with 2 when only the
-// comparison failed: a count grew, a row of the base is missing from this
-// tree, or a project of the base failed short of its rows (a base over a heap
-// bound is only reported). The `bench-accepted:<package>` label lets the
-// second pass in CI.
+// comparison failed: a count grew, a time is surely slower by more than 10%, a
+// row of the base is missing from this tree, or a project of the base failed
+// short of its rows (a base over a heap bound is only reported). The
+// `bench-accepted:<package>` label lets the second pass in CI.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { arch, constants, platform } from 'node:os';
@@ -27,7 +27,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { change, CONFIDENCE, flagOf, formatInterval, intervalOf, median, NOTICEABLE, spreadOf, THRESHOLD } from './compare.ts';
+import { change, CONFIDENCE, FAILING, FAILING_CONFIDENCE, flagOf, formatInterval, intervalOf, median, NOTICEABLE, spreadOf, THRESHOLD } from './compare.ts';
 
 /**
  * @typedef {'count' | 'size' | 'time' | 'heap'} Kind
@@ -226,6 +226,7 @@ const ids = [...new Set([...measured.head.keys(), ...measured.master.keys()])];
 const lines = KINDS.flatMap((kind) => ids.map(compare).filter((line) => line.kind === kind));
 
 const grew = lines.filter(({ flag }) => flag === 'grew, fails');
+const slowed = lines.filter(({ flag }) => flag === 'slower, fails');
 const missing = lines.filter(({ flag }) => flag === 'missing');
 /**
  * A row's name as Markdown that shows it as written: GitHub drops what reads
@@ -259,7 +260,7 @@ const table = trees.master
     ...lines.map((line) => `| ${cell(line.id)} | ${line.kind} | ${value(line.head)} | ${line.head ? spread(line.head) : ''} |`),
   ];
 
-const compared = failed.master.size + missing.length + grew.length;
+const compared = failed.master.size + missing.length + slowed.length + grew.length;
 
 const verdict = [
   ...[...failed.head].map((project) => `- **Failed:** the ${project} project of this branch. The job fails.`),
@@ -268,6 +269,7 @@ const verdict = [
   ...[...failed.master].map((project) => `- **Failed on the base:** the ${project} project; a row it did not measure reads n/a.`),
   ...missing.map(({ id }) => `- **Missing on head:** ${literal(id)}.`),
   grew.length ? `- **${grew.length} count${grew.length === 1 ? '' : 's'} grew.**` : '',
+  slowed.length ? `- **${slowed.length} time${slowed.length === 1 ? '' : 's'} slower by more than ${100 * FAILING}%**, the whole interval above zero at ${FAILING_CONFIDENCE}% confidence too.` : '',
   compared && !failed.head.size ? `- The job fails on the comparison unless the PR carries the \`${label}\` label.` : '',
   review.length ? `- ${review.length} row${review.length === 1 ? '' : 's'} to review: a size that grew, a time slower by ${100 * THRESHOLD}% or more, its whole interval above zero, or heap held whose interval starts ${HEAP_FLOOR} B or more above zero. None fails the job.` : '',
 ].filter(Boolean);
