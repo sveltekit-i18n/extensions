@@ -12,8 +12,9 @@
  *   runtime code grows one, so a growth is flagged for review.
  * - `time`: milliseconds or microseconds, which vary from run to run: a
  *   difference counts only when the whole interval of the change lies on one
- *   side of zero and the median moved by 3% or more, and a rise of 5% or more
- *   is flagged for review.
+ *   side of zero and the median moved by 3% or more. A rise of 5% or more is
+ *   flagged for review, and one of more than 10% whose 99.9% interval lies
+ *   above zero too fails the job, unless the pull request carries that label.
  * - `heap`: bytes of heap held per operation (`hold`): a difference counts
  *   only when the whole interval of the change lies 2 B or more beyond zero,
  *   and a growth is flagged for review.
