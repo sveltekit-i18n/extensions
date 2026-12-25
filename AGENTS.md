@@ -140,6 +140,12 @@ program does (`npm run typecheck:shipped`: `tests/types/shipped/`, importing
 the package by its name through `exports`, at `skipLibCheck: false`), a
 program of its own outside `typecheck` and ESLint.
 
+`extension-stores` resolves `#subscribe` by the `browser` condition from its
+own `imports` map, which `svelte-package` 3 and later rewrite to the server
+file. Its other specs alias `#subscribe` to the source, so
+`tests/specs/dist.spec.ts` runs the shipped `dist/` alone, in a vitest project
+of its own that resolves as a browser build does.
+
 ## The `@sveltekit-i18n/base` dependency
 
 `base` is a **peer dependency** — the consumer brings the instance an extension
