@@ -141,8 +141,10 @@ the package by its name through `exports`, at `skipLibCheck: false`), a
 program of its own outside `typecheck` and ESLint.
 
 `extension-stores` imports `#subscribe`, which its own `imports` map resolves
-by the `browser` condition; `svelte-package` 3 and later rewrite that import in
-`dist/` to the server file. Its other specs alias `#subscribe` to the source, so
+by the `browser` condition. The map nests its `default` target
+(`"default": { "default": … }`): `svelte-package` 3 and later rewrite a `#`
+import whose `default` is a plain path to that path in `dist/`, here the server
+file. Its other specs alias `#subscribe` to the source, so
 `tests/specs/dist.spec.ts` runs the shipped `dist/` alone, in a vitest project
 of its own that resolves as a browser build does.
 
