@@ -18,53 +18,62 @@ const subscribe = (file: string) => ({
 });
 
 const SERVER_SPEC = 'tests/specs/server.spec.ts';
+const DIST_SPEC = 'tests/specs/dist.spec.ts';
+
+const client = (name: string, { include, exclude = [], alias = {} }: { include: string[]; exclude?: string[]; alias?: Record<string, string> }) => ({
+  plugins: [
+    // Compiles base's `.svelte.ts` rune modules (shipped uncompiled in
+    // its dist) for the test runtime, and `Await.svelte` as an app on
+    // `experimental.async` compiles it.
+    svelte({
+      dynamicCompileOptions: ({ filename }) => (filename.endsWith('/Await.svelte') ? { experimental: { async: true } } : undefined),
+    }),
+    forceJsPluginPipeline,
+  ],
+  resolve: {
+    // `svelte` and `svelte/store` split their exports on the
+    // browser/default conditions, and vitest resolves with
+    // node-flavoured conditions even in its client environment — which
+    // would pick the server variants, whose stores never notify
+    // subscribers. Put `browser` first, keeping the standard client
+    // fallbacks.
+    conditions: ['browser', 'svelte', 'development|production', 'module', 'import', 'default'],
+    // Every import must land on this package's single svelte copy — two
+    // copies would mean two reactivity runtimes that cannot track each
+    // other.
+    dedupe: ['svelte'],
+    alias,
+  },
+  test: {
+    name,
+    // Node, but with the web transform pipeline (see the comment
+    // inside) so svelte compiles for the client target and
+    // `svelte`/`svelte/store` resolve through the browser condition to
+    // the client runtime — the server variants never notify subscribers.
+    environment: './tests/environment.ts',
+    include,
+    exclude,
+    server: {
+      deps: {
+        // Both must go through the vite pipeline (not node's own
+        // resolution): base for rune compilation, svelte for the
+        // browser-condition resolve.
+        inline: ['@sveltekit-i18n/base', /\/svelte\//, /^svelte$/],
+      },
+    },
+  },
+});
 
 export default defineConfig({
   test: {
     projects: [
-      {
-        plugins: [
-          // Compiles base's `.svelte.ts` rune modules (shipped uncompiled in
-          // its dist) for the test runtime, and `Await.svelte` as an app on
-          // `experimental.async` compiles it.
-          svelte({
-            dynamicCompileOptions: ({ filename }) => (filename.endsWith('/Await.svelte') ? { experimental: { async: true } } : undefined),
-          }),
-          forceJsPluginPipeline,
-        ],
-        resolve: {
-          // `svelte` and `svelte/store` split their exports on the
-          // browser/default conditions, and vitest resolves with
-          // node-flavoured conditions even in its client environment — which
-          // would pick the server variants, whose stores never notify
-          // subscribers. Put `browser` first, keeping the standard client
-          // fallbacks.
-          conditions: ['browser', 'svelte', 'development|production', 'module', 'import', 'default'],
-          // Every import must land on this package's single svelte copy — two
-          // copies would mean two reactivity runtimes that cannot track each
-          // other.
-          dedupe: ['svelte'],
-          alias: subscribe('subscribe.browser.svelte.ts'),
-        },
-        test: {
-          name: 'client',
-          // Node, but with the web transform pipeline (see the comment
-          // inside) so svelte compiles for the client target and
-          // `svelte`/`svelte/store` resolve through the browser condition to
-          // the client runtime — the server variants never notify subscribers.
-          environment: './tests/environment.ts',
-          include: ['tests/specs/**/*.spec.ts'],
-          exclude: [SERVER_SPEC],
-          server: {
-            deps: {
-              // Both must go through the vite pipeline (not node's own
-              // resolution): base for rune compilation, svelte for the
-              // browser-condition resolve.
-              inline: ['@sveltekit-i18n/base', /\/svelte\//, /^svelte$/],
-            },
-          },
-        },
-      },
+      client('client', {
+        include: ['tests/specs/**/*.spec.ts'],
+        exclude: [SERVER_SPEC, DIST_SPEC],
+        alias: subscribe('subscribe.browser.svelte.ts'),
+      }),
+      // The shipped `dist/`, which resolves `#subscribe` itself.
+      client('dist', { include: [DIST_SPEC] }),
       {
         // What a server render sees: the rune modules compiled for the
         // server, and the server builds of `svelte` and `svelte/store`.
