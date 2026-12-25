@@ -69,7 +69,7 @@
     "@stylistic/eslint-plugin": "^6.1.0",
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@sveltekit-i18n/base": "^3.7.0",
+    "@sveltekit-i18n/base": "^3.7.1",
     "@sveltekit-i18n/base-3.2": "npm:@sveltekit-i18n/base@3.2.0",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
