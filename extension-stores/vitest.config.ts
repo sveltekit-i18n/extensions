@@ -20,7 +20,7 @@ const subscribe = (file: string) => ({
 const SERVER_SPEC = 'tests/specs/server.spec.ts';
 const DIST_SPEC = 'tests/specs/dist.spec.ts';
 
-const client = (name: string, { include, exclude = [], alias = {} }: { include: string[]; exclude?: string[]; alias?: Record<string, string> }) => ({
+const client = (name: string, { include, exclude = [], alias = {}, fsModuleCache }: { include: string[]; exclude?: string[]; alias?: Record<string, string>; fsModuleCache?: boolean }) => ({
   plugins: [
     // Compiles base's `.svelte.ts` rune modules (shipped uncompiled in
     // its dist) for the test runtime, and `Await.svelte` as an app on
@@ -53,6 +53,7 @@ const client = (name: string, { include, exclude = [], alias = {} }: { include: 
     environment: './tests/environment.ts',
     include,
     exclude,
+    fsModuleCache,
     server: {
       deps: {
         // Both must go through the vite pipeline (not node's own
@@ -72,8 +73,10 @@ export default defineConfig({
         exclude: [SERVER_SPEC, DIST_SPEC],
         alias: subscribe('subscribe.browser.svelte.ts'),
       }),
-      // The shipped `dist/`, which resolves `#subscribe` itself.
-      client('dist', { include: [DIST_SPEC] }),
+      // The shipped `dist/`, which resolves `#subscribe` itself. Vitest's
+      // cache would keep the file it resolved to past a change of the
+      // `imports` map.
+      client('dist', { include: [DIST_SPEC], fsModuleCache: false }),
       {
         // What a server render sees: the rune modules compiled for the
         // server, and the server builds of `svelte` and `svelte/store`.
