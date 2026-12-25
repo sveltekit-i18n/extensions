@@ -114,13 +114,15 @@ export const { handle, load, use, get } = defineI18n({ ...config, extensions: [t
 ```svelte
 <!-- any component below the root layout -->
 <script>
-  import { get } from '$lib/i18n';
+  import { get } from '#lib/i18n.js';
 
   const i18n = get();
 </script>
 
 <p>{i18n.t.common.greeting()}</p>
 ```
+
+The component imports through `#lib`, the entry `sv create` writes into the app's `package.json`: `"imports": { "#lib/*": "./src/lib/*" }`. A SvelteKit 2 app adds the same entry, or imports from `$lib/i18n` instead.
 
 ### Libraries
 

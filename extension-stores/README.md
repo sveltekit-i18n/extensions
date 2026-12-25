@@ -89,13 +89,15 @@ export const { handle, load, use, get } = defineI18n({ ...config, extensions: [s
 ```svelte
 <!-- any component below the root layout -->
 <script>
-  import { get } from '$lib/i18n';
+  import { get } from '#lib/i18n.js';
 
   const { t } = get();
 </script>
 
 <p>{$t('common.greeting')}</p>
 ```
+
+The component imports through `#lib`, the entry `sv create` writes into the app's `package.json`: `"imports": { "#lib/*": "./src/lib/*" }`. A SvelteKit 2 app adds the same entry, or imports from `$lib/i18n` instead.
 
 Wiring it by hand, follow base's [SSR recipe](https://github.com/sveltekit-i18n/base/blob/master/docs/README.md#server-side-rendering): `snapshot()` and `hydrate()` are passed through, and a component reads `$t(...)` from the stores where the recipe calls `i18n.t(...)`. Hand the translations over through `hydrate()`, not through `config.translations` or `addTranslations()`: those only seed the tables, so the client fetches them again.
 
