@@ -76,7 +76,7 @@
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@sveltekit-i18n/base": "^3.7.1",
-    "@sveltekit-i18n/parser-curly": "^3.4.0",
+    "@sveltekit-i18n/parser-curly": "^3.4.2",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-plugin-import-x": "^4.20.4",
