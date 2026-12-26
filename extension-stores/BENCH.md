@@ -1,9 +1,9 @@
 # Benchmark
 
-What `npm run bench` measured on `@sveltekit-i18n/extension-stores` 3.3.0, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
+What `npm run bench` measured on `@sveltekit-i18n/extension-stores` 3.3.1, written by the release that published it. A pull request compares its branch with its base in a comment; this file keeps the figures of each release beside its code.
 
-Node v24.22.3, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
-It runs on @sveltekit-i18n/base 3.5.1, svelte 5.56.9, typescript 5.9.3.
+Node v24.24.0, linux x64; times are medians of 11 processes, each the median of its rounds, and heap held is the median of as many processes again, each giving one reading per row. A spread leaves out a quarter of a row's samples, rounded down, at each end. Sizes include the extension's dependencies and leave out its peers.
+It runs on @sveltekit-i18n/base 3.7.1, svelte 5.62.0, typescript 6.0.3.
 Dependencies: none.
 
 ## Counts
@@ -22,8 +22,8 @@ Bytes of a browser bundle, the dependencies included and the peers left out: the
 
 | Row | Value |
 | --- | ---: |
-| browser bundle, minified | 1,255 B |
-| browser bundle, minified and gzipped | 560 B |
+| browser bundle, minified | 1,260 B |
+| browser bundle, minified and gzipped | 574 B |
 
 ## Times
 
@@ -31,10 +31,10 @@ Microseconds and milliseconds, of one machine at one time: compare them only wit
 
 | Row | Median | Spread |
 | --- | ---: | --- |
-| stores(instance), a new instance | 4.85 µs | 4.52 µs to 4.99 µs |
-| subscribe and unsubscribe, the t store | 0.157 µs | 0.153 µs to 0.162 µs |
-| get(), the t store | 0.0193 µs | 0.0121 µs to 0.0228 µs |
-| setLocale() reaching 100 subscribers of the t store | 0.035 ms | 0.0304 ms to 0.0398 ms |
+| stores(instance), a new instance | 5.49 µs | 5.41 µs to 5.6 µs |
+| subscribe and unsubscribe, the t store | 0.155 µs | 0.155 µs to 0.157 µs |
+| get(), the t store | 0.0186 µs | 0.0138 µs to 0.022 µs |
+| setLocale() reaching 100 subscribers of the t store | 0.0368 ms | 0.0337 ms to 0.0416 ms |
 
 ## Heap
 
